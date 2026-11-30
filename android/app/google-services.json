@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1035541228486",
+    "project_id": "medi-pass-fbbf9",
+    "storage_bucket": "medi-pass-fbbf9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1035541228486:android:6d1b545e85833d2a2920c7",
+        "android_client_info": {
+          "package_name": "com.example.medi_pass"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHZxN2HOzs1Ovh3d5gCIkgXvWTOaEVpFM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,25 @@
+name: medi_pass
+description: "Medi-Pass - 안전한 여행, 당신의 도우미 (7조 유유솔·김가현)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_tts: ^4.0.2          # 오프라인 음성 출력 (기기 내장 TTS 엔진)
+  url_launcher: ^6.3.0         # 원터치 긴급 전화 (tel:)
+  shared_preferences: ^2.3.0   # 건강 프로필·일정·체크리스트 기기 저장 (오프라인)
+  geolocator: ^14.1.2
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
