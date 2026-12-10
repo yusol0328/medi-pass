@@ -9,6 +9,7 @@ import '../models/user_profile.dart';
 import '../services/app_state.dart';
 import '../theme.dart';
 import '../widgets/health_profile_form.dart';
+import '../services/auth_service.dart';
 
 class ProfileTab extends StatelessWidget {
   final AppState state;
@@ -34,11 +35,14 @@ class ProfileTab extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       children: [
         Row(children: [
-          const Text('내 프로필', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+          const Text('내 프로필',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
           const Spacer(),
           FilledButton.tonalIcon(
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => _EditProfileScreen(state: state))),
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => _EditProfileScreen(state: state))),
             icon: const Icon(Icons.edit, size: 18),
             label: const Text('수정'),
           ),
@@ -53,11 +57,15 @@ class ProfileTab extends StatelessWidget {
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(p.name.isEmpty ? '이름 미입력' : p.name,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                Text('${p.age == null ? '' : '${p.age}세 · '}혈액형 ${p.bloodLabel}'),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.name.isEmpty ? '이름 미입력' : p.name,
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w800)),
+                    Text(
+                        '${p.age == null ? '' : '${p.age}세 · '}혈액형 ${p.bloodLabel}'),
+                  ]),
             ),
           ]),
         ),
@@ -68,27 +76,45 @@ class ProfileTab extends StatelessWidget {
             children: checks
                 .map((c) => ListTile(
                       dense: true,
-                      leading: Icon(c.$2 ? Icons.check_circle : Icons.error_outline,
-                          color: c.$2 ? const Color(0xFF2B8A3E) : AppColors.caution),
+                      leading: Icon(
+                          c.$2 ? Icons.check_circle : Icons.error_outline,
+                          color: c.$2
+                              ? const Color(0xFF2B8A3E)
+                              : AppColors.caution),
                       title: Text(c.$1),
-                      trailing: c.$2 ? null : const Text('입력 필요', style: TextStyle(color: AppColors.caution)),
+                      trailing: c.$2
+                          ? null
+                          : const Text('입력 필요',
+                              style: TextStyle(color: AppColors.caution)),
                     ))
                 .toList(),
           ),
         ),
         const SectionTitle('🩺 건강 정보'),
         SectionCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _kv('기저질환', ko(MedicalPhrases.conditions, p.conditions)),
             _kv('알레르기', ko(MedicalPhrases.allergies, p.allergies)),
             _kv('복용 약물', ko(MedicalPhrases.medications, p.medications)),
-            _kv('동반자', [
-              if (p.withElderly) '노약자',
-              if (p.withInfant) '영유아',
-            ].join(', ').ifEmpty('없음')),
-            _kv('비상 연락처',
-                p.emergencyPhone.isEmpty ? '없음' : '${p.emergencyName} ${p.emergencyPhone}'),
+            _kv(
+                '동반자',
+                [
+                  if (p.withElderly) '노약자',
+                  if (p.withInfant) '영유아',
+                ].join(', ').ifEmpty('없음')),
+            _kv(
+                '비상 연락처',
+                p.emergencyPhone.isEmpty
+                    ? '없음'
+                    : '${p.emergencyName} ${p.emergencyPhone}'),
           ]),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => _confirmLogout(context, state),
+          icon: const Icon(Icons.logout),
+          label: const Text('로그아웃'),
         ),
         const SizedBox(height: 12),
         TextButton(
@@ -99,14 +125,19 @@ class ProfileTab extends StatelessWidget {
                 title: const Text('모든 정보 초기화'),
                 content: const Text('건강 프로필과 여행 일정이 모두 삭제됩니다.'),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
-                  TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('삭제')),
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('취소')),
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('삭제')),
                 ],
               ),
             );
             if (ok == true) await state.resetAll();
           },
-          child: const Text('모든 정보 초기화', style: TextStyle(color: Colors.black45)),
+          child:
+              const Text('모든 정보 초기화', style: TextStyle(color: Colors.black45)),
         ),
       ],
     );
@@ -115,8 +146,12 @@ class ProfileTab extends StatelessWidget {
   Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 90, child: Text(k, style: const TextStyle(color: Colors.black54))),
-          Expanded(child: Text(v, style: const TextStyle(fontWeight: FontWeight.w600))),
+          SizedBox(
+              width: 90,
+              child: Text(k, style: const TextStyle(color: Colors.black54))),
+          Expanded(
+              child:
+                  Text(v, style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),
       );
 }
@@ -147,7 +182,8 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
               await widget.state.saveProfile(_draft);
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('저장', style: TextStyle(fontWeight: FontWeight.w800)),
+            child:
+                const Text('저장', style: TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -157,4 +193,36 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
       ),
     );
   }
+}
+
+Future<void> _confirmLogout(BuildContext context, AppState state) async {
+  // 0: 취소, 1: 그냥 로그아웃, 2: 기기 데이터 삭제 후 로그아웃
+  // 정보를 "로컬"에 저장하므로 사용자의 희망에 따라 2번의 경우도 추가해 놓은 것. 
+  final choice = await showDialog<int>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('로그아웃'),
+      content: const Text(
+          '로그아웃합니다.\n이 기기에 저장된 건강 정보와 여행 일정은 어떻게 할까요?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, 0),
+          child: const Text('취소'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, 1),
+          child: const Text('그냥 로그아웃'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, 2),
+          child: const Text('데이터 삭제 후 로그아웃'),
+        ),
+      ],
+    ),
+  );
+  if (choice == null || choice == 0) return;
+
+  // 삭제를 먼저 해서, 중간에 문제가 생겨도 민감 정보는 지워지게 함
+  if (choice == 2) await state.resetAll();
+  await AuthService().signOut();
 }

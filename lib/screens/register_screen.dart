@@ -74,6 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('회원가입')),
+    
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
