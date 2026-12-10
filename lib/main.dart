@@ -11,7 +11,7 @@ import 'firebase_options.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/app_state.dart';
 import 'theme.dart';
-import 'auth_gate.dart';
+import 'screens/auth/auth_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

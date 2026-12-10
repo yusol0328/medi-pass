@@ -8,17 +8,17 @@
 
 import 'package:flutter/material.dart';
 
-import '../data/medical_phrases.dart';
-import '../services/alert_service.dart';
-import '../services/app_state.dart';
-import '../services/dday_service.dart';
-import '../theme.dart';
-import 'medical_card_screen.dart';
+import '../../data/medical_phrases.dart';
+import '../../services/alert_service.dart';
+import '../../services/app_state.dart';
+import '../../services/dday_service.dart';
+import '../../theme.dart';
+import '../medical_card_screen.dart';
 
-class DashboardScreen extends StatelessWidget {
+class HomeTab extends StatelessWidget {
   final AppState state;
   final ValueChanged<int> onGoTab;
-  const DashboardScreen({super.key, required this.state, required this.onGoTab});
+  const HomeTab({super.key, required this.state, required this.onGoTab});
 
   @override
   Widget build(BuildContext context) {

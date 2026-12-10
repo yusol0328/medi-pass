@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'screens/home_shell.dart';
-import 'screens/login_screen.dart';
-import 'services/app_state.dart';
+import '../home_shell.dart';
+import 'login_screen.dart';
+import '../../services/app_state.dart';
 
 class AuthGate extends StatelessWidget {
   final AppState state;

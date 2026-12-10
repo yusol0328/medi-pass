@@ -10,11 +10,11 @@ import 'package:flutter/material.dart';
 import '../services/app_state.dart';
 import '../services/dday_service.dart';
 import '../theme.dart';
-import 'dashboard_screen.dart';
-import 'emergency_tab.dart';
-import 'info_tab.dart';
-import 'profile_tab.dart';
-import 'schedule_tab.dart';
+import 'tabs/home_tab.dart';
+import 'tabs/emergency_tab.dart';
+import 'tabs/info_tab.dart';
+import 'tabs/profile_tab.dart';
+import 'tabs/schedule_tab.dart';
 
 class HomeShell extends StatefulWidget {
   final AppState state;
@@ -81,7 +81,7 @@ class _HomeShellState extends State<HomeShell> {
       listenable: widget.state,
       builder: (context, _) {
         final tabs = [
-          DashboardScreen(state: widget.state, onGoTab: _goTab),
+          HomeTab(state: widget.state, onGoTab: _goTab),
           InfoTab(state: widget.state),
           ScheduleTab(state: widget.state),
           EmergencyTab(state: widget.state),

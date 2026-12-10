@@ -1,7 +1,19 @@
+//회원 등록 페이지 생성 & 사인 업 기능 추가 (11/30 수업 ppt 참고)
+
+// 코딩메모 : lib > register.dart 파일 생성하고 login.dart 페이지의 전체 코드 복사해서
+//            붙여넣기 후 각 클래스와 State명을 Register로 변경
+// *유솔* : 파이어베이스도 권한 추가해뒀으니 하단 페이지 들어가시면 프로젝트 바로 뜰 거예요! 
+// 제가 활용해 보려고 넣은건데 혹시 몰라서 가현님 편집자 권한도 추가해뒀어요~~ (필요하심 쓰시면 돼요)
+// https://console.firebase.google.com/ 
+
+// 기록용 : 학교 수업 PPT L15 19페이지부터 연동하면 될듯 
+
+// 기록용 : 학교 수업 L14의 날씨앱은 ..."위치 시스템"인데 필요할 때 활용?, 날시 데이터도 출력됨 
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../services/auth_service.dart';
+import '../../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});

@@ -6,11 +6,11 @@
 
 import 'package:flutter/material.dart';
 
-import '../models/trip.dart';
-import '../services/app_state.dart';
-import '../services/dday_service.dart';
-import '../theme.dart';
-import '../widgets/trip_form.dart';
+import '../../models/trip.dart';
+import '../../services/app_state.dart';
+import '../../services/dday_service.dart';
+import '../../theme.dart';
+import '../../widgets/trip_form.dart';
 
 class ScheduleTab extends StatelessWidget {
   final AppState state;

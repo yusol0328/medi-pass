@@ -5,11 +5,11 @@
 
 import 'package:flutter/material.dart';
 
-import '../data/countries.dart';
-import '../services/alert_service.dart';
-import '../services/app_state.dart';
-import '../theme.dart';
-import 'dashboard_screen.dart' show AlertTile;
+import '../../data/countries.dart';
+import '../../services/alert_service.dart';
+import '../../services/app_state.dart';
+import '../../theme.dart';
+import 'home_tab.dart' show AlertTile;
 
 class InfoTab extends StatefulWidget {
   final AppState state;

@@ -4,12 +4,12 @@
 
 import 'package:flutter/material.dart';
 
-import '../data/medical_phrases.dart';
-import '../models/user_profile.dart';
-import '../services/app_state.dart';
-import '../theme.dart';
-import '../widgets/health_profile_form.dart';
-import '../services/auth_service.dart';
+import '../../data/medical_phrases.dart';
+import '../../models/user_profile.dart';
+import '../../services/app_state.dart';
+import '../../theme.dart';
+import '../../widgets/health_profile_form.dart';
+import '../../services/auth_service.dart';
 
 class ProfileTab extends StatelessWidget {
   final AppState state;

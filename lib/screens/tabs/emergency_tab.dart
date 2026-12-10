@@ -6,13 +6,13 @@
 
 import 'package:flutter/material.dart';
 
-import '../data/countries.dart';
-import '../data/medical_phrases.dart';
-import '../services/app_state.dart';
-import '../services/call_service.dart';
-import '../services/tts_service.dart';
-import '../theme.dart';
-import 'medical_card_screen.dart';
+import '../../data/countries.dart';
+import '../../data/medical_phrases.dart';
+import '../../services/app_state.dart';
+import '../../services/call_service.dart';
+import '../../services/tts_service.dart';
+import '../../theme.dart';
+import '../medical_card_screen.dart';
 
 class EmergencyTab extends StatelessWidget {
   final AppState state;
