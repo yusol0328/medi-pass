@@ -7,10 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
-import 'screens/home_shell.dart';
+// import 'screens/home_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/app_state.dart';
 import 'theme.dart';
+import 'auth_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +41,7 @@ class MediPassApp extends StatelessWidget {
           }
           // 앱 시작 전 정보 수집 단계 → 온보딩, 완료 후 → 메인
           return state.onboarded
-              ? HomeShell(state: state)
+               ? AuthGate(state: state) 
               : OnboardingScreen(state: state);
         },
       ),
