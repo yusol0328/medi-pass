@@ -32,6 +32,7 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     // 앱을 열면 기한이 된 준비물을 팝업으로 알려 준다 (기능 ③)
     WidgetsBinding.instance.addPostFrameCallback((_) => _showDDayPopup());
+ 
   }
 
   void _goTab(int i) => setState(() => _index = i);

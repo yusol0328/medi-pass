@@ -36,14 +36,16 @@ class _TripFormState extends State<TripForm> {
       widget.onChanged(null);
       return;
     }
-    final keepChecks =
-        widget.initial?.countryCode == _code ? widget.initial?.checked : null;
-    widget.onChanged(Trip(
+    final init = widget.initial;
+    final trip = Trip(
       countryCode: _code!,
       departure: _range!.start,
       returnDate: _range!.end,
-      checked: keepChecks == null ? null : Map.of(keepChecks),
-    ));
+    );
+    if (init != null && init.countryCode == _code) {
+      trip.copyChecklistEditsFrom(init);
+    }
+    widget.onChanged(trip);
   }
 
   Future<void> _pickDates() async {
@@ -116,7 +118,9 @@ class _TripFormState extends State<TripForm> {
               alignment: Alignment.topLeft,
               child: Material(
                 elevation: 4,
+                color: Theme.of(context).colorScheme.surface, // 추가
                 borderRadius: BorderRadius.circular(8),
+                clipBehavior: Clip.antiAlias, // 추가: 둥근 모서리 밖으로 터치 효과가 안 나가게
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: 240,
@@ -128,9 +132,13 @@ class _TripFormState extends State<TripForm> {
                     itemCount: options.length,
                     itemBuilder: (context, i) {
                       final c = options.elementAt(i);
-                      return ListTile(
-                        title: Text(_label(c)),
+                      return InkWell(
                         onTap: () => onSelected(c),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
+                          child: Text(_label(c)),
+                        ),
                       );
                     },
                   ),
@@ -168,8 +176,7 @@ class _TripFormState extends State<TripForm> {
                   ),
                 ),
                 if (_range != null)
-                  Text(_duration(_range!),
-                      style: TextStyle(color: cs.primary)),
+                  Text(_duration(_range!), style: TextStyle(color: cs.primary)),
               ],
             ),
           ),

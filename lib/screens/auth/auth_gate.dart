@@ -18,19 +18,28 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   bool _introSeen = false; // 앱을 켠 뒤 소개를 봤는지 (메모리에만 보관)
 
+  // build 마다 새로 만들지 않도록 한 번만 생성
+  late final Stream<User?> _authStream =
+      FirebaseAuth.instance.authStateChanges();
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
+      stream: _authStream,
+      initialData: FirebaseAuth.instance.currentUser,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        final user = snapshot.data ?? FirebaseAuth.instance.currentUser;
+
+        // 이미 로그인된 사용자가 있으면 스피너를 보여 주지 않음
+        if (user == null &&
+            snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
         // 1) 로그인 전: 소개 → 로그인
-        if (!snapshot.hasData) {
+        if (user == null) {
           if (!_introSeen) {
             return Scaffold(
               body: SafeArea(

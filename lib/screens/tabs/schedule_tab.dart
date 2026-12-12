@@ -22,7 +22,8 @@ class ScheduleTab extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+        padding: EdgeInsets.fromLTRB(
+            20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -30,13 +31,81 @@ class ScheduleTab extends StatelessWidget {
             children: [
               TripForm(initial: state.trip, onChanged: (t) => draft = t),
               const SizedBox(height: 16),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('저장')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('저장')),
             ],
           ),
         ),
       ),
     );
     if (saved == true && draft != null) await state.saveTrip(draft);
+  }
+
+  Future<void> _showEditDialog(
+      BuildContext context, ChecklistItem? item) async {
+    final titleCtrl = TextEditingController(text: item?.title ?? '');
+    final dueCtrl = TextEditingController(text: '${item?.dueDay ?? 7}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(item == null ? '항목 추가' : '항목 수정'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleCtrl,
+              decoration: const InputDecoration(labelText: '할 일'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: dueCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: '출국 며칠 전까지',
+                suffixText: '일 전',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('저장')),
+        ],
+      ),
+    );
+    final title = titleCtrl.text.trim();
+    final due = int.tryParse(dueCtrl.text.trim());
+    if (ok != true || title.isEmpty || due == null || due < 0) return;
+
+    if (item == null) {
+      await state.addCustomItem(title, due);
+    } else {
+      await state.editItem(item.id, title: title, dueDay: due);
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context, ChecklistItem item) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('항목을 삭제할까요?'),
+        content: Text(item.title),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('삭제')),
+        ],
+      ),
+    );
+    if (ok == true) await state.deleteItem(item.id);
   }
 
   @override
@@ -51,7 +120,9 @@ class ScheduleTab extends StatelessWidget {
           const Text('📅', style: TextStyle(fontSize: 48)),
           const Text('등록된 여행 일정이 없어요'),
           const SizedBox(height: 12),
-          FilledButton(onPressed: () => _editTrip(context), child: const Text('여행 일정 등록')),
+          FilledButton(
+              onPressed: () => _editTrip(context),
+              child: const Text('여행 일정 등록')),
         ]),
       );
     }
@@ -67,7 +138,8 @@ class ScheduleTab extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       children: [
         Row(children: [
-          const Text('여행 일정', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+          const Text('여행 일정',
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
           const Spacer(),
           TextButton.icon(
               onPressed: () => _editTrip(context),
@@ -78,23 +150,48 @@ class ScheduleTab extends StatelessWidget {
           color: AppColors.primary,
           child: Row(children: [
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${c.flag} ${c.nameKo}',
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
-                Text('${fmt(trip.departure)} 출국 → ${fmt(trip.returnDate)} 귀국',
-                    style: const TextStyle(color: Colors.white70)),
-              ]),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${c.flag} ${c.nameKo}',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700)),
+                    Text(
+                        '${fmt(trip.departure)} 출국 → ${fmt(trip.returnDate)} 귀국',
+                        style: const TextStyle(color: Colors.white70)),
+                  ]),
             ),
             Text(trip.dDayLabel,
-                style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900)),
           ]),
         ),
-
-        if (trip.isFinished) _FeedbackCard(state: state, onNewTrip: () => _editTrip(context)),
-
+        if (trip.isFinished)
+          _FeedbackCard(state: state, onNewTrip: () => _editTrip(context)),
         SectionTitle('✅ 준비 체크리스트',
-            trailing: Text('${(DDayService.progress(trip, p, c) * 100).round()}%',
-                style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary))),
+            trailing: Text(
+                '${(DDayService.progress(trip, p, c) * 100).round()}%',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800, color: AppColors.primary))),
+        Row(
+          children: [
+            TextButton.icon(
+              onPressed: () => _showEditDialog(context, null),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('항목 추가'),
+            ),
+            if (trip.hidden.isNotEmpty)
+              TextButton.icon(
+                onPressed: () => state.restoreHidden(),
+                icon: const Icon(Icons.restore, size: 18),
+                label: Text('삭제한 항목 복구 (${trip.hidden.length})'),
+              ),
+          ],
+        ),
         ...groups.entries.map((g) => SectionCard(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Column(
@@ -103,22 +200,42 @@ class ScheduleTab extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                     child: Text(g.key,
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.black54)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black54)),
                   ),
                   ...g.value.map((i) {
                     final done = trip.checked[i.id] == true;
-                    final overdue = !done && trip.daysLeft >= 0 && trip.daysLeft <= i.dueDay;
+                    final overdue = !done &&
+                        trip.daysLeft >= 0 &&
+                        trip.daysLeft <= i.dueDay;
                     return CheckboxListTile(
                       value: done,
                       onChanged: (v) => state.toggleCheck(i.id, v ?? false),
-                      title: Text(i.title,
-                          style: TextStyle(
-                              decoration: done ? TextDecoration.lineThrough : null,
-                              color: done ? Colors.black38 : null)),
-                      subtitle: Text('D-${i.dueDay}까지',
-                          style: TextStyle(
-                              color: overdue ? AppColors.sos : Colors.black45,
-                              fontWeight: overdue ? FontWeight.w700 : null)),
+                      secondary: PopupMenuButton<String>(
+                        onSelected: (v) {
+                          if (v == 'edit') _showEditDialog(context, i);
+                          if (v == 'delete') _confirmDelete(context, i);
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'edit', child: Text('수정')),
+                          PopupMenuItem(value: 'delete', child: Text('삭제')),
+                        ],
+                      ),
+                      title: Text(
+                        i.title,
+                        style: TextStyle(
+                          decoration: done ? TextDecoration.lineThrough : null,
+                          color: done ? Colors.black38 : null,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'D-${i.dueDay}까지',
+                        style: TextStyle(
+                          color: overdue ? AppColors.sos : Colors.black45,
+                          fontWeight: overdue ? FontWeight.w700 : null,
+                        ),
+                      ),
                     );
                   }),
                 ],
@@ -141,7 +258,8 @@ class _FeedbackCard extends StatefulWidget {
 
 class _FeedbackCardState extends State<_FeedbackCard> {
   late int _rating = widget.state.trip?.rating ?? 0;
-  late final _memo = TextEditingController(text: widget.state.trip?.feedback ?? '');
+  late final _memo =
+      TextEditingController(text: widget.state.trip?.feedback ?? '');
 
   @override
   void dispose() {
@@ -162,13 +280,15 @@ class _FeedbackCardState extends State<_FeedbackCard> {
             children: List.generate(5, (i) {
               return IconButton(
                 onPressed: () => setState(() => _rating = i + 1),
-                icon: Icon(i < _rating ? Icons.star : Icons.star_border, color: AppColors.caution),
+                icon: Icon(i < _rating ? Icons.star : Icons.star_border,
+                    color: AppColors.caution),
               );
             }),
           ),
           TextField(
             controller: _memo,
-            decoration: const InputDecoration(hintText: '다음 여행을 위한 메모 (예: 지사제 더 챙기기)'),
+            decoration:
+                const InputDecoration(hintText: '다음 여행을 위한 메모 (예: 지사제 더 챙기기)'),
           ),
           const SizedBox(height: 8),
           Row(children: [
@@ -179,14 +299,15 @@ class _FeedbackCardState extends State<_FeedbackCard> {
                 t.feedback = _memo.text.trim();
                 await widget.state.saveTrip(t);
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(const SnackBar(content: Text('피드백을 저장했어요.')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('피드백을 저장했어요.')));
                 }
               },
               child: const Text('저장'),
             ),
             const SizedBox(width: 8),
-            OutlinedButton(onPressed: widget.onNewTrip, child: const Text('다음 여행 등록')),
+            OutlinedButton(
+                onPressed: widget.onNewTrip, child: const Text('다음 여행 등록')),
           ]),
         ],
       ),

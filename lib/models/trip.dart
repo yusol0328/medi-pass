@@ -12,6 +12,16 @@ class Trip {
   int? rating;
   String feedback;
 
+  /// 사용자가 삭제(숨김)한 기본 항목 id
+  Set<String> hidden;
+
+  /// 항목 id → 수정한 제목 / 수정한 D-day 기한
+  Map<String, String> titleOverrides;
+  Map<String, int> dueOverrides;
+
+  /// 사용자가 직접 추가한 항목 {id, title, dueDay}
+  List<Map<String, dynamic>> customItems;
+
   Trip({
     required this.countryCode,
     required this.departure,
@@ -19,7 +29,25 @@ class Trip {
     Map<String, bool>? checked,
     this.rating,
     this.feedback = '',
-  }) : checked = checked ?? {};
+    Set<String>? hidden,
+    Map<String, String>? titleOverrides,
+    Map<String, int>? dueOverrides,
+    List<Map<String, dynamic>>? customItems,
+  })  : checked = checked ?? {},
+        hidden = hidden ?? {},
+        titleOverrides = titleOverrides ?? {},
+        dueOverrides = dueOverrides ?? {},
+        customItems = customItems ?? [];
+
+  /// 체크리스트 편집 내용을 다른 Trip 에서 그대로 가져온다
+  void copyChecklistEditsFrom(Trip o) {
+    checked = Map.of(o.checked);
+    hidden = Set.of(o.hidden);
+    titleOverrides = Map.of(o.titleOverrides);
+    dueOverrides = Map.of(o.dueOverrides);
+    customItems =
+        o.customItems.map((e) => Map<String, dynamic>.from(e)).toList();
+  }
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -46,6 +74,10 @@ class Trip {
         'checked': checked,
         'rating': rating,
         'feedback': feedback,
+        'hidden': hidden.toList(),
+        'titleOverrides': titleOverrides,
+        'dueOverrides': dueOverrides,
+        'customItems': customItems,
       };
 
   factory Trip.fromJson(Map<String, dynamic> j) => Trip(
@@ -55,5 +87,11 @@ class Trip {
         checked: Map<String, bool>.from(j['checked'] ?? {}),
         rating: j['rating'],
         feedback: j['feedback'] ?? '',
+        hidden: Set<String>.from(j['hidden'] ?? []),
+        titleOverrides: Map<String, String>.from(j['titleOverrides'] ?? {}),
+        dueOverrides: Map<String, int>.from(j['dueOverrides'] ?? {}),
+        customItems: (j['customItems'] as List? ?? [])
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList(),
       );
 }

@@ -33,6 +33,7 @@ class MediPassApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: ListenableBuilder(
+        
         listenable: state,
         builder: (context, _) {
           if (!state.loaded) {
@@ -40,6 +41,7 @@ class MediPassApp extends StatelessWidget {
                 body: Center(child: CircularProgressIndicator()));
           }
           return AuthGate(state: state);
+          
         },
       ),
     );
