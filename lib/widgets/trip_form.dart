@@ -16,9 +16,10 @@ class TripForm extends StatefulWidget {
 }
 
 class _TripFormState extends State<TripForm> {
-  String _query = '';
   String? _code;
   DateTimeRange? _range;
+
+  String _label(CountryInfo c) => '${c.flag} ${c.nameKo}';
 
   @override
   void initState() {
@@ -35,7 +36,8 @@ class _TripFormState extends State<TripForm> {
       widget.onChanged(null);
       return;
     }
-    final keepChecks = widget.initial?.countryCode == _code ? widget.initial?.checked : null;
+    final keepChecks =
+        widget.initial?.countryCode == _code ? widget.initial?.checked : null;
     widget.onChanged(Trip(
       countryCode: _code!,
       departure: _range!.start,
@@ -62,46 +64,115 @@ class _TripFormState extends State<TripForm> {
 
   String _fmt(DateTime d) => '${d.year}.${d.month}.${d.day}';
 
+  String _duration(DateTimeRange r) {
+    final nights = r.end.difference(r.start).inDays;
+    return '$nights박 ${nights + 1}일';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final list = kCountries.values
-        .where((c) => _query.isEmpty || c.nameKo.contains(_query))
-        .toList();
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionTitle('🌏 목적지 국가'),
-        TextField(
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.search),
-            hintText: '국가 이름 검색 (예: 베트남)',
-            border: OutlineInputBorder(),
-          ),
-          onChanged: (v) => setState(() => _query = v.trim()),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: list.map((c) {
-            return ChoiceChip(
-              label: Text('${c.flag} ${c.nameKo}'),
-              selected: _code == c.code,
-              onSelected: (_) {
-                setState(() => _code = c.code);
-                _emit();
+        Autocomplete<CountryInfo>(
+          initialValue: _code == null
+              ? null
+              : TextEditingValue(text: _label(kCountries[_code]!)),
+          displayStringForOption: _label,
+          optionsBuilder: (value) {
+            final q = value.text.trim();
+            final all = kCountries.values;
+            if (q.isEmpty) return all; // 포커스만 줘도 전체 목록 표시
+            return all.where((c) => c.nameKo.contains(q));
+          },
+          onSelected: (c) {
+            setState(() => _code = c.code);
+            _emit();
+            FocusScope.of(context).unfocus();
+          },
+          fieldViewBuilder: (context, controller, focusNode, onSubmit) {
+            return TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                suffixIcon: Icon(Icons.arrow_drop_down),
+                hintText: '국가 이름 검색 (예: 베트남)',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (_) {
+                // 선택 후 글자를 고치면 선택 해제
+                if (_code != null) {
+                  setState(() => _code = null);
+                  _emit();
+                }
               },
             );
-          }).toList(),
+          },
+          optionsViewBuilder: (context, onSelected, options) {
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(8),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: 240,
+                    maxWidth: MediaQuery.of(context).size.width - 40,
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    itemCount: options.length,
+                    itemBuilder: (context, i) {
+                      final c = options.elementAt(i);
+                      return ListTile(
+                        title: Text(_label(c)),
+                        onTap: () => onSelected(c),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 6),
+        const Text(
+          '※ 현재는 한국인 주요 여행국 6개국만 지원해요.',
+          style: TextStyle(fontSize: 12, color: Colors.black45),
+        ),
+        const SizedBox(height: 24),
         const SectionTitle('📅 여행 일정'),
-        OutlinedButton.icon(
-          onPressed: _pickDates,
-          icon: const Icon(Icons.date_range),
-          label: Text(_range == null
-              ? '출국일 · 귀국일 선택'
-              : '${_fmt(_range!.start)} ~ ${_fmt(_range!.end)}'),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: OutlinedButton(
+            onPressed: _pickDates,
+            style: OutlinedButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.date_range),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    _range == null
+                        ? '출국일 · 귀국일 선택'
+                        : '${_fmt(_range!.start)} ~ ${_fmt(_range!.end)}',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+                if (_range != null)
+                  Text(_duration(_range!),
+                      style: TextStyle(color: cs.primary)),
+              ],
+            ),
+          ),
         ),
       ],
     );

@@ -1,71 +1,188 @@
 // [담당: 김가현] 기능 ④ 본인정보 확인 체크리스트 - 사용자 건강 프로필 모델
 //
-// 기저질환·알레르기·복용약은 자유 입력이 아니라 "선택형 ID 목록"으로 저장한다.
-// → 미리 번역해 둔 문장(medical_phrases.dart)과 연결되므로
-//   인터넷이 없어도 현지 언어로 화면 표시·음성 출력이 가능하다.
+// 기저질환·알레르기·복용약·동반자는 "선택형 ID 목록"(번역 문장과 연결)에 더해
+// 목록에 없는 항목을 직접 입력(Other)으로 저장한다. 직접 입력 항목은 번역되지 않는다.
+
+/// 비상 연락처 1명
+class EmergencyContact {
+  String name; // 이름·관계
+  String phone;
+
+  EmergencyContact({this.name = '', this.phone = ''});
+
+  bool get isEmpty => name.trim().isEmpty && phone.trim().isEmpty;
+
+  Map<String, dynamic> toJson() => {'name': name, 'phone': phone};
+
+  factory EmergencyContact.fromJson(Map<String, dynamic> j) =>
+      EmergencyContact(name: j['name'] ?? '', phone: j['phone'] ?? '');
+}
 
 class UserProfile {
-  String name;
+  static const maxContacts = 3;
+
+  String name; // 필수
+  String nationality; // 필수
+  String gender; // '남' | '여' | '그 외' | '' (미선택)
   int? birthYear;
-  String bloodType; // 예: 'A', 'B', 'O', 'AB', '모름'
+  String bloodType; // 'A', 'B', 'O', 'AB', '기타', 미선택은 ''
+  String bloodTypeOther;
   bool rhNegative;
   List<String> conditions; // medical_phrases.dart 의 conditions 키
-  List<String> allergies; // allergies 키
-  List<String> medications; // medications 키
-  bool withElderly; // 노약자 동반
-  bool withInfant; // 영유아 동반
-  String emergencyName;
-  String emergencyPhone;
+  List<String> conditionsOther; // 직접 입력
+  List<String> allergies;
+  List<String> allergiesOther;
+  List<String> medications;
+  List<String> medicationsOther;
+  List<String> companions; // 'elderly' | 'infant' | 'pregnant'
+  List<String> companionsOther;
+  List<EmergencyContact> emergencyContacts; // 최대 3명
 
   UserProfile({
     this.name = '',
+    this.nationality = '',
+    this.gender = '',
     this.birthYear,
-    this.bloodType = '모름',
+    this.bloodType = '',
+    this.bloodTypeOther = '',
     this.rhNegative = false,
     List<String>? conditions,
+    List<String>? conditionsOther,
     List<String>? allergies,
+    List<String>? allergiesOther,
     List<String>? medications,
-    this.withElderly = false,
-    this.withInfant = false,
-    this.emergencyName = '',
-    this.emergencyPhone = '',
+    List<String>? medicationsOther,
+    List<String>? companions,
+    List<String>? companionsOther,
+    List<EmergencyContact>? emergencyContacts,
   })  : conditions = conditions ?? [],
+        conditionsOther = conditionsOther ?? [],
         allergies = allergies ?? [],
-        medications = medications ?? [];
+        allergiesOther = allergiesOther ?? [],
+        medications = medications ?? [],
+        medicationsOther = medicationsOther ?? [],
+        companions = companions ?? [],
+        companionsOther = companionsOther ?? [],
+        emergencyContacts = emergencyContacts ?? [];
 
-  int? get age =>
-      birthYear == null ? null : DateTime.now().year - birthYear!;
+  // ── 동반자 (기존 코드 호환용 읽기 전용) ──
+  bool get withElderly => companions.contains('elderly');
+  bool get withInfant => companions.contains('infant');
+  bool get withPregnant => companions.contains('pregnant');
 
-  String get bloodLabel =>
-      bloodType == '모름' ? '모름' : '$bloodType Rh${rhNegative ? '-' : '+'}';
+  // ── 필수 항목 ──
+  bool get hasRequired =>
+      name.trim().isNotEmpty && nationality.trim().isNotEmpty;
+
+  List<String> get missingRequired => [
+        if (name.trim().isEmpty) '이름',
+        if (nationality.trim().isEmpty) '국적',
+      ];
+
+  // ── 비상 연락처 ──
+  List<EmergencyContact> get filledContacts =>
+      emergencyContacts.where((c) => !c.isEmpty).toList();
+
+  /// 전화번호가 있는 첫 번째 연락처 (기존 코드 호환용)
+  EmergencyContact? get primaryContact {
+    for (final c in emergencyContacts) {
+      if (c.phone.trim().isNotEmpty) return c;
+    }
+    return null;
+  }
+
+  String get emergencyName => primaryContact?.name ?? '';
+  String get emergencyPhone => primaryContact?.phone ?? '';
+
+  int? get age => birthYear == null ? null : DateTime.now().year - birthYear!;
+
+  String get bloodLabel {
+    if (bloodType.isEmpty) return '미입력';
+    if (bloodType == '기타') {
+      return bloodTypeOther.isEmpty ? '기타' : bloodTypeOther;
+    }
+    return '$bloodType Rh${rhNegative ? '-' : '+'}';
+  }
 
   Map<String, dynamic> toJson() => {
         'name': name,
+        'nationality': nationality,
+        'gender': gender,
         'birthYear': birthYear,
         'bloodType': bloodType,
+        'bloodTypeOther': bloodTypeOther,
         'rhNegative': rhNegative,
         'conditions': conditions,
+        'conditionsOther': conditionsOther,
         'allergies': allergies,
+        'allergiesOther': allergiesOther,
         'medications': medications,
-        'withElderly': withElderly,
-        'withInfant': withInfant,
-        'emergencyName': emergencyName,
-        'emergencyPhone': emergencyPhone,
+        'medicationsOther': medicationsOther,
+        'companions': companions,
+        'companionsOther': companionsOther,
+        // 빈 칸으로 남은 연락처는 저장하지 않는다
+        'emergencyContacts': emergencyContacts
+            .where((c) => !c.isEmpty)
+            .map((c) => c.toJson())
+            .toList(),
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
         name: j['name'] ?? '',
+        nationality: j['nationality'] ?? '',
+        gender: j['gender'] ?? '',
         birthYear: j['birthYear'],
-        bloodType: j['bloodType'] ?? '모름',
+        bloodType: _bloodFrom(j['bloodType']),
+        bloodTypeOther: j['bloodTypeOther'] ?? '',
         rhNegative: j['rhNegative'] ?? false,
         conditions: List<String>.from(j['conditions'] ?? []),
+        conditionsOther: List<String>.from(j['conditionsOther'] ?? []),
         allergies: List<String>.from(j['allergies'] ?? []),
+        allergiesOther: List<String>.from(j['allergiesOther'] ?? []),
         medications: List<String>.from(j['medications'] ?? []),
-        withElderly: j['withElderly'] ?? false,
-        withInfant: j['withInfant'] ?? false,
-        emergencyName: j['emergencyName'] ?? '',
-        emergencyPhone: j['emergencyPhone'] ?? '',
+        medicationsOther: List<String>.from(j['medicationsOther'] ?? []),
+        companions: _companionsFrom(j),
+        companionsOther: _companionsOtherFrom(j),
+        emergencyContacts: _contactsFrom(j),
       );
+
+  /// 예전의 '모름'은 미선택('')으로 바꾼다
+  static String _bloodFrom(dynamic v) {
+    final s = (v ?? '') as String;
+    return s == '모름' ? '' : s;
+  }
+
+  /// 예전 저장 데이터(체크 2개)를 새 목록 형식으로 옮긴다
+  static List<String> _companionsFrom(Map<String, dynamic> j) {
+    final raw = j['companions'];
+    if (raw is List) return List<String>.from(raw);
+    return [
+      if (j['withElderly'] == true) 'elderly',
+      if (j['withInfant'] == true) 'infant',
+    ];
+  }
+
+  static List<String> _companionsOtherFrom(Map<String, dynamic> j) {
+    final raw = j['companionsOther'];
+    if (raw is List) return List<String>.from(raw);
+    final old = (j['companionOther'] ?? '') as String;
+    return old.isEmpty ? [] : [old];
+  }
+
+  /// 예전 저장 데이터(연락처 1개)를 새 목록 형식으로 옮긴다
+  static List<EmergencyContact> _contactsFrom(Map<String, dynamic> j) {
+    final raw = j['emergencyContacts'];
+    if (raw is List) {
+      return raw
+          .map((e) => EmergencyContact.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    }
+    final n = (j['emergencyName'] ?? '') as String;
+    final p = (j['emergencyPhone'] ?? '') as String;
+    return (n.isNotEmpty || p.isNotEmpty)
+        ? [EmergencyContact(name: n, phone: p)]
+        : [];
+  }
 
   UserProfile copy() => UserProfile.fromJson(toJson());
 }

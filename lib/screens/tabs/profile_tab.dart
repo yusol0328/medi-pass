@@ -19,15 +19,17 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = state.profile!;
-    String ko(Map<String, Tr> t, List<String> ids) {
-      final l = MedicalPhrases.translateAll(t, ids, 'ko');
+    String ko(Map<String, Tr> t, List<String> ids, List<String> others) {
+      final l = [...MedicalPhrases.translateAll(t, ids, 'ko'), ...others];
       return l.isEmpty ? '없음' : l.join(', ');
     }
 
     // 본인 정보 확인 체크리스트: 비어 있는 항목을 알려 준다
     final checks = <(String, bool)>[
       ('이름 입력', p.name.isNotEmpty),
-      ('혈액형 입력', p.bloodType != '모름'),
+      ('국적 입력', p.nationality.isNotEmpty), // 추가
+      // 체크리스트의 혈액형 줄
+      ('혈액형 입력', p.bloodType.isNotEmpty), // p.bloodType != '모름' 대신
       ('기저질환·알레르기·복용약 확인', true),
       ('비상 연락처 입력', p.emergencyPhone.isNotEmpty),
     ];
@@ -99,20 +101,26 @@ class ProfileTab extends StatelessWidget {
         SectionCard(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _kv('기저질환', ko(MedicalPhrases.conditions, p.conditions)),
-            _kv('알레르기', ko(MedicalPhrases.allergies, p.allergies)),
-            _kv('복용 약물', ko(MedicalPhrases.medications, p.medications)),
+            _kv('국적', p.nationality.isEmpty ? '미입력' : p.nationality),
+            _kv('성별', p.gender.isEmpty ? '미입력' : p.gender),
+            _kv('기저질환',
+                ko(MedicalPhrases.conditions, p.conditions, p.conditionsOther)),
+            _kv('알레르기',
+                ko(MedicalPhrases.allergies, p.allergies, p.allergiesOther)),
             _kv(
-                '동반자',
-                [
-                  if (p.withElderly) '노약자',
-                  if (p.withInfant) '영유아',
-                ].join(', ').ifEmpty('없음')),
+                '복용 약물',
+                ko(MedicalPhrases.medications, p.medications,
+                    p.medicationsOther)),
+// "🩺 건강 정보" 카드의 동반자 줄 전체를 교체
+            _kv('동반자',
+                ko(MedicalPhrases.companions, p.companions, p.companionsOther)),
             _kv(
                 '비상 연락처',
-                p.emergencyPhone.isEmpty
+                p.filledContacts.isEmpty
                     ? '없음'
-                    : '${p.emergencyName} ${p.emergencyPhone}'),
+                    : p.filledContacts
+                        .map((c) => '${c.name} ${c.phone}'.trim())
+                        .join('\n')),
           ]),
         ),
         const SizedBox(height: 12),
@@ -175,6 +183,7 @@ class _EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<_EditProfileScreen> {
   late final UserProfile _draft = widget.state.profile!.copy();
+  bool _showErrors = false; // 추가
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +192,15 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
         title: const Text('건강 프로필 수정'),
         actions: [
           TextButton(
+            // 저장 버튼 onPressed
             onPressed: () async {
+              if (!_draft.hasRequired) {
+                setState(() => _showErrors = true);
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(
+                        '필수 항목을 입력해 주세요: ${_draft.missingRequired.join(', ')}')));
+                return;
+              }
               await widget.state.saveProfile(_draft);
               if (context.mounted) Navigator.pop(context);
             },
@@ -194,7 +211,9 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: [HealthProfileForm(profile: _draft)],
+        children: [
+          HealthProfileForm(profile: _draft, showRequiredErrors: _showErrors)
+        ],
       ),
     );
   }
