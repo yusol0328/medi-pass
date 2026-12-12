@@ -3,6 +3,13 @@
 //  - 원터치 현지 긴급 전화 (구급차·경찰·영사콜센터·비상 연락처)
 //  - 비상 의료 카드 열기
 //  - 증상 버튼 → 현지 언어로 크게 보여 주고 음성으로 말해 주기
+//
+// [피드백 반영 - 김가현]
+//  - 2-3 증상 8개 → 16개 (신체 부위·증상 추가)
+//  - 위험 증상(가슴 통증·호흡곤란·심한 출혈·쓰러짐)은 따로 묶어 빨갛게 표시하고,
+//    누르면 문장과 함께 "구급차 바로 부르기" 버튼을 크게 보여 준다.
+//    → 앱이 진단하는 것이 아니라, 정해진 목록대로 똑같이 안내만 한다.
+//  - 전화 버튼은 전화 앱(다이얼러)에 번호를 띄우기만 하고 자동으로 걸지 않는다 (기능 ②, 유유솔)
 
 import 'package:flutter/material.dart';
 
@@ -93,34 +100,14 @@ class EmergencyTab extends StatelessWidget {
 
         // ── 증상 말하기 ──
         SectionTitle('🗣️ 증상 말하기 (${MedicalPhrases.langNameKo[lang]})'),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 0.9,
-          children: MedicalPhrases.symptoms.entries.map((e) {
-            return InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _showPhrase(context, e.value, lang),
-              child: Container(
-                decoration: BoxDecoration(
-                    color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(MedicalPhrases.symptomIcons[e.key] ?? '❗',
-                        style: const TextStyle(fontSize: 28)),
-                    const SizedBox(height: 4),
-                    Text(e.value['ko']!,
-                        textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
-        ),
+        const Text('🚨 위험 증상 · 누르면 구급차 연결 버튼이 함께 나와요',
+            style: TextStyle(fontSize: 13, color: AppColors.sos, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        _symptomGrid(context, lang, redFlag: true),
+        const SizedBox(height: 14),
+        const Text('그 밖의 증상', style: TextStyle(fontSize: 13, color: Colors.black54, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        _symptomGrid(context, lang, redFlag: false),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () => _showPhrase(context, MedicalPhrases.callAmbulance, lang),
@@ -131,8 +118,56 @@ class EmergencyTab extends StatelessWidget {
     );
   }
 
+  /// 증상 버튼 묶음 (redFlag: 위험 증상만 / 나머지만)
+  Widget _symptomGrid(BuildContext context, String lang, {required bool redFlag}) {
+    final entries = MedicalPhrases.symptoms.entries
+        .where((e) => MedicalPhrases.redFlagSymptoms.contains(e.key) == redFlag)
+        .toList();
+    return GridView.count(
+      crossAxisCount: 4,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 0.85,
+      children: entries.map((e) {
+        return InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _showPhrase(context, e.value, lang, redFlag: redFlag),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              color: redFlag ? AppColors.sosLight : Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: redFlag ? Border.all(color: AppColors.sos, width: 1.5) : null,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(MedicalPhrases.symptomIcons[e.key] ?? '❗',
+                    style: const TextStyle(fontSize: 26)),
+                const SizedBox(height: 4),
+                Text(e.value['ko']!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.2,
+                        fontWeight: redFlag ? FontWeight.w700 : null,
+                        color: redFlag ? AppColors.sos : null)),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   /// 증상 문장을 현지어 큰 글씨 + 음성으로
-  void _showPhrase(BuildContext context, Tr phrase, String lang) {
+  /// redFlag 이면 위쪽에 "구급차 바로 부르기" 버튼을 함께 보여 준다.
+  void _showPhrase(BuildContext context, Tr phrase, String lang, {bool redFlag = false}) {
+    final c = state.country;
     final text = phrase[lang] ?? phrase['en']!;
     final locale = MedicalPhrases.ttsLocale[lang]!;
     TtsService.instance.speak(text, locale);
@@ -146,6 +181,30 @@ class EmergencyTab extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (redFlag && c != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  height: 60,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.sos,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () {
+                      TtsService.instance.stop();
+                      CallService.confirmAndCall(ctx, '구급차', c.ambulance);
+                    },
+                    icon: const Icon(Icons.local_hospital, size: 28),
+                    label: Text('구급차 바로 부르기 (${c.ambulance})',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text('위험할 수 있는 증상이에요. 망설이지 말고 도움을 요청하세요.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppColors.sos)),
+                const SizedBox(height: 16),
+              ],
               Text(text,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, height: 1.3)),

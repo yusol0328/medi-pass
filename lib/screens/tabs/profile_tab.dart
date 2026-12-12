@@ -77,7 +77,10 @@ class ProfileTab extends StatelessWidget {
         const SectionTitle('📋 본인 정보 확인 체크리스트'),
         SectionCard(
           padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
+          // 체크리스트 줄(ListTile)이 카드 배경 위에 제대로 그려지도록 투명 Material 로 감싼다
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
             children: checks
                 .map((c) => ListTile(
                       dense: true,
@@ -93,6 +96,7 @@ class ProfileTab extends StatelessWidget {
                               style: TextStyle(color: AppColors.caution)),
                     ))
                 .toList(),
+            ),
           ),
         ),
         const SectionTitle('🩺 건강 정보'),

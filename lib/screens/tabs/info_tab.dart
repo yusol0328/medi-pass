@@ -2,6 +2,8 @@
 //
 // 대사관 공지·날씨·감염병 정보처럼 흩어진 정보를 국가별 한 화면에 모아 보여 주고,
 // 내 건강 프로필에 해당하는 맞춤 경보를 맨 위에 띄운다.
+//
+// [피드백 반영 - 김가현] 정보 최신성: 국가별 출처 + 갱신일 표시 (화면 구성은 그대로)
 
 import 'package:flutter/material.dart';
 
@@ -9,6 +11,7 @@ import '../../data/countries.dart';
 import '../../services/alert_service.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
+import '../../widgets/advisory_card.dart' show SourceFooter;
 import 'home_tab.dart' show AlertTile;
 
 class InfoTab extends StatefulWidget {
@@ -71,6 +74,8 @@ class _InfoTabState extends State<InfoTab> {
         _section('🌦️ 기후 정보', c.climate),
         _section('🦠 감염병·보건 정보', c.health),
         const SizedBox(height: 8),
+        SourceFooter(countryCode: c.code),
+        const SizedBox(height: 6),
         const Text(
           '※ 앱에 저장된 예시 정보로 오프라인에서도 볼 수 있습니다.\n'
           '   최신 여행경보 단계는 외교부 해외안전여행(0404.go.kr)에서 확인하세요.',
