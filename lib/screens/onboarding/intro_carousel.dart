@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-import '../theme.dart';
+import '../../theme.dart';
 
 class _IntroPage {
   final String lottie, title, desc;

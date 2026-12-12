@@ -8,7 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 // import 'screens/home_shell.dart';
-import 'screens/onboarding_screen.dart';
+import 'screens/onboarding/onboarding_screen.dart';
 import 'services/app_state.dart';
 import 'theme.dart';
 import 'screens/auth/auth_gate.dart';

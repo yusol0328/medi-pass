@@ -6,14 +6,14 @@
 
 import 'package:flutter/material.dart';
 
-import '../models/trip.dart';
-import '../models/user_profile.dart';
-import '../services/app_state.dart';
-import '../theme.dart';
-import '../widgets/health_profile_form.dart';
-import '../widgets/onbording_intro.dart';
-import '../widgets/onbording_setup.dart';
-import '../widgets/trip_form.dart';
+import '../../models/trip.dart';
+import '../../models/user_profile.dart';
+import '../../services/app_state.dart';
+import '../../theme.dart';
+import '../../widgets/health_profile_form.dart';
+import 'intro_carousel.dart';
+import 'setup_choice_step.dart';
+import '../../widgets/trip_form.dart';
 import 'package:lottie/lottie.dart';
 
 class OnboardingScreen extends StatefulWidget {

@@ -1,6 +1,6 @@
 # Medi-Pass (7조 유유솔 · 김가현) 기획안
 
-안전한 여행, 당신의 도우미. 여행자의 의료와 건강을 책임지는 "제3의 여권" 앱입니다.
+안전한 여행, 당신의 도우미. 여행자의 의료와 건강을 책임지는 "제 3의 패스" 앱입니다.
 
 ## 1. 실행 방법
 
@@ -102,6 +102,6 @@ flutter test                      # (선택) 단위 테스트
             - 계정이 없을 시 : 회원가입 페이지로 이동 
     - 수정 및 추가한 파일 : 
         - onbording_screen.dart (수정)
-        - onbording_intro.dart (추가)
-        - onbording_setup.dart (추가)
+        - intro_carousel.dart (추가)
+        - setup_choice_step.dart (추가)
         - asset을 pubspec.yaml에 추가, /images /animaitons 폴더 추가-> 이미지와 JSON 활용 
