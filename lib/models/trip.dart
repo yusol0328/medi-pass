@@ -24,8 +24,7 @@ class Trip {
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// 출국까지 남은 일수 (D-7 이면 7, 출국 당일 0, 출국 후 음수)
-  int get daysLeft =>
-      _day(departure).difference(_day(DateTime.now())).inDays;
+  int get daysLeft => _day(departure).difference(_day(DateTime.now())).inDays;
 
   bool get isTraveling {
     final today = _day(DateTime.now());

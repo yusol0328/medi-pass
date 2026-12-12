@@ -12,14 +12,19 @@ import 'package:flutter/material.dart';
 import '../data/medical_phrases.dart';
 import '../models/user_profile.dart';
 import '../theme.dart';
+import 'multi_select_field.dart';
 
 class HealthProfileForm extends StatefulWidget {
   final UserProfile profile; // 이 객체를 직접 수정한다 (copy 를 넘겨 줄 것)
   final VoidCallback? onChanged;
+<<<<<<< HEAD
 
   /// true 면 처음부터 필수 항목 안내를 보여 준다 (저장 버튼을 눌렀는데 비어 있을 때 등)
   final bool showRequiredErrors;
 
+=======
+  final bool showRequiredErrors; // true 면 비어 있는 필수 항목에 안내를 표시
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
   const HealthProfileForm({
     super.key,
     required this.profile,
@@ -32,7 +37,11 @@ class HealthProfileForm extends StatefulWidget {
 }
 
 class _HealthProfileFormState extends State<HealthProfileForm> {
+  static const _nationalities = ['대한민국', '일본', '중국', '미국', '베트남', '태국'];
+  static const _bloodTypes = ['A', 'B', 'O', 'AB', '기타'];
+
   late final TextEditingController _name;
+<<<<<<< HEAD
   late final TextEditingController _birth;
   late final TextEditingController _otherCond;
   late final TextEditingController _otherAllergy;
@@ -47,6 +56,16 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
   late bool _otherCondOpen;
   late bool _otherAllergyOpen;
   late bool _otherMedOpen;
+=======
+  late final TextEditingController _natOther;
+  late final TextEditingController _bloodOther;
+  late bool _isNatOther;
+
+  /// 출생연도 선택 범위: 올해 ~ 100년 전
+  late final List<int> _years = [
+    for (var y = DateTime.now().year; y >= DateTime.now().year - 100; y--) y
+  ];
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
 
   UserProfile get p => widget.profile;
 
@@ -54,6 +73,7 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
   void initState() {
     super.initState();
     _name = TextEditingController(text: p.name);
+<<<<<<< HEAD
     _birth = TextEditingController(text: p.birthYear?.toString() ?? '');
     _otherCond = TextEditingController(text: p.otherConditions);
     _otherAllergy = TextEditingController(text: p.otherAllergies);
@@ -68,11 +88,21 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
         TextEditingController(text: c.name),
         TextEditingController(text: c.phone),
       ));
+=======
+    _isNatOther =
+        p.nationality.isNotEmpty && !_nationalities.contains(p.nationality);
+    _natOther = TextEditingController(text: _isNatOther ? p.nationality : '');
+    _bloodOther = TextEditingController(text: p.bloodTypeOther);
+    // 연락처 입력칸을 하나는 기본으로 보여 준다 (비어 있으면 저장 때 자동 제외됨)
+    if (p.emergencyContacts.isEmpty) {
+      p.emergencyContacts.add(EmergencyContact());
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
     }
   }
 
   @override
   void dispose() {
+<<<<<<< HEAD
     for (final c in [_name, _birth, _otherCond, _otherAllergy, _otherMed]) {
       c.dispose();
     }
@@ -80,6 +110,11 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
       n.dispose();
       ph.dispose();
     }
+=======
+    _name.dispose();
+    _natOther.dispose();
+    _bloodOther.dispose();
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
     super.dispose();
   }
 
@@ -88,6 +123,7 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
     widget.onChanged?.call();
   }
 
+<<<<<<< HEAD
   // ── 선택 칩 + "기타" 칩 ─────────────────────────────
   Widget _chips(
     Map<String, Tr> table,
@@ -226,10 +262,76 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
         ]),
         if (_otherMedOpen)
           _otherField(_otherMed, '예: Levothyroxine (갑상선약)', (v) => p.otherMedications = v),
+=======
+  bool get _nameMissing => widget.showRequiredErrors && p.name.trim().isEmpty;
+  bool get _natMissing =>
+      widget.showRequiredErrors && p.nationality.trim().isEmpty;
+
+  Widget _gender() {
+    return DropdownMenu<String>(
+      expandedInsets: EdgeInsets.zero, // 가로 폭 가득
+      label: const Text('성별'),
+      initialSelection: p.gender.isEmpty ? null : p.gender,
+      dropdownMenuEntries: const [
+        DropdownMenuEntry<String>(value: '남', label: '남'),
+        DropdownMenuEntry<String>(value: '여', label: '여'),
+        DropdownMenuEntry<String>(value: '그 외', label: '그 외'),
+      ],
+      onSelected: (v) {
+        p.gender = v ?? '';
+        _changed();
+      },
+    );
+  }
+
+  Widget _nationality() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownMenu<String>(
+          expandedInsets: EdgeInsets.zero,
+          label: const Text('국적 *'),
+          initialSelection: _isNatOther
+              ? '기타'
+              : (p.nationality.isEmpty ? null : p.nationality),
+          errorText: _natMissing && !_isNatOther ? '국적을 선택해 주세요' : null,
+          dropdownMenuEntries: [
+            for (final n in _nationalities)
+              DropdownMenuEntry<String>(value: n, label: n),
+            const DropdownMenuEntry<String>(value: '기타', label: '기타 (직접 입력)'),
+          ],
+          onSelected: (v) {
+            if (v == '기타') {
+              _isNatOther = true;
+              p.nationality = _natOther.text.trim();
+            } else {
+              _isNatOther = false;
+              p.nationality = v ?? '';
+            }
+            _changed();
+          },
+        ),
+        if (_isNatOther)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TextField(
+              controller: _natOther,
+              decoration: InputDecoration(
+                labelText: '국적 직접 입력 (권장: 영문 입력)',
+                errorText: _natMissing ? '국적을 입력해 주세요' : null,
+              ),
+              onChanged: (v) {
+                p.nationality = v.trim();
+                _changed();
+              },
+            ),
+          ),
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
       ],
     );
   }
 
+<<<<<<< HEAD
   /// 기타 칩 켜기/끄기. 끄면 적어 둔 내용도 지운다.
   void _toggleOther(bool open, {bool cond = false, bool allergy = false, bool med = false}) {
     if (cond) {
@@ -322,11 +424,29 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
           ),
         ],
       ),
+=======
+  Widget _birthYear() {
+    return DropdownMenu<int>(
+      expandedInsets: EdgeInsets.zero,
+      label: const Text('출생연도'),
+      initialSelection: p.birthYear,
+      enableFilter: true, // 숫자를 입력하면 목록이 걸러짐 (예: 1998)
+      requestFocusOnTap: true,
+      menuHeight: 280,
+      dropdownMenuEntries: [
+        for (final y in _years) DropdownMenuEntry<int>(value: y, label: '$y년'),
+      ],
+      onSelected: (v) {
+        p.birthYear = v;
+        _changed();
+      },
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
     );
   }
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     final showNameError = (_nameTouched || widget.showRequiredErrors) && !p.hasName;
 
     return Column(
@@ -380,13 +500,42 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Rh- (음성)'),
                   value: p.rhNegative,
+=======
+    // 폼 안의 모든 입력칸을 같은 테두리 스타일로 통일
+    return Theme(
+      data: Theme.of(context).copyWith(
+        inputDecorationTheme:
+            const InputDecorationTheme(border: OutlineInputBorder()),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _name,
+                  decoration: InputDecoration(
+                    labelText: '이름 * (권장: 영문 입력, 예: Kim Gahyun)',
+                    errorText: _nameMissing ? '이름을 입력해 주세요' : null,
+                  ),
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
                   onChanged: (v) {
-                    p.rhNegative = v;
+                    p.name = v.trim();
                     _changed();
                   },
                 ),
-            ],
+                const SizedBox(height: 16),
+                _gender(),
+                const SizedBox(height: 16),
+                _nationality(),
+                const SizedBox(height: 16),
+                _birthYear(),
+              ],
+            ),
           ),
+<<<<<<< HEAD
         ),
         const SectionTitle('🏥 기저질환'),
         SectionCard(
@@ -452,7 +601,223 @@ class _HealthProfileFormState extends State<HealthProfileForm> {
             ],
           ),
         ),
+=======
+          const SectionTitle('🩸 혈액형'),
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  children: _bloodTypes.map((b) {
+                    return ChoiceChip(
+                      label: Text(b),
+                      selected: p.bloodType == b,
+                      onSelected: (sel) {
+                        p.bloodType = sel ? b : ''; // 다시 누르면 선택 해제
+                        _changed();
+                      },
+                    );
+                  }).toList(),
+                ),
+                if (['A', 'B', 'O', 'AB'].contains(p.bloodType))
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Rh- (음성)'),
+                    value: p.rhNegative,
+                    onChanged: (v) {
+                      p.rhNegative = v;
+                      _changed();
+                    },
+                  ),
+                if (p.bloodType == '기타')
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: TextField(
+                      controller: _bloodOther,
+                      decoration: const InputDecoration(
+                          labelText: '혈액형 직접 입력 (권장: 영문 입력)'),
+                      onChanged: (v) {
+                        p.bloodTypeOther = v.trim();
+                        _changed();
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SectionTitle('🏥 기저질환'),
+          SectionCard(
+            child: MultiSelectField(
+              title: '기저질환',
+              table: MedicalPhrases.conditions,
+              selected: p.conditions,
+              others: p.conditionsOther,
+              onChanged: _changed,
+            ),
+          ),
+          const SectionTitle('⚠️ 알레르기'),
+          SectionCard(
+            child: MultiSelectField(
+              title: '알레르기',
+              table: MedicalPhrases.allergies,
+              selected: p.allergies,
+              others: p.allergiesOther,
+              onChanged: _changed,
+            ),
+          ),
+          const SectionTitle('💊 복용 중인 약'),
+          SectionCard(
+            child: MultiSelectField(
+              title: '복용 중인 약',
+              table: MedicalPhrases.medications,
+              groups: MedicalPhrases.medicationGroups,
+              selected: p.medications,
+              others: p.medicationsOther,
+              onChanged: _changed,
+            ),
+          ),
+          const SectionTitle('👨‍👩‍👧 동반자'),
+          SectionCard(
+            child: MultiSelectField(
+              title: '동반자',
+              table: MedicalPhrases.companions,
+              selected: p.companions,
+              others: p.companionsOther,
+              onChanged: _changed,
+            ),
+          ),
+          const SectionTitle('📞 비상 연락처 (최대 3명)'),
+          SectionCard(
+            child: _ContactsEditor(
+              contacts: p.emergencyContacts,
+              onChanged: _changed,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 비상 연락처 목록 편집 (최대 3명)
+class _ContactsEditor extends StatefulWidget {
+  final List<EmergencyContact> contacts;
+  final VoidCallback onChanged;
+  const _ContactsEditor({required this.contacts, required this.onChanged});
+
+  @override
+  State<_ContactsEditor> createState() => _ContactsEditorState();
+}
+
+class _ContactsEditorState extends State<_ContactsEditor> {
+  @override
+  Widget build(BuildContext context) {
+    final list = widget.contacts;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < list.length; i++)
+          _ContactRow(
+            key: ObjectKey(list[i]),
+            index: i,
+            contact: list[i],
+            onChanged: widget.onChanged,
+            onRemove: () {
+              setState(() => list.removeAt(i));
+              widget.onChanged();
+            },
+          ),
+        if (list.length < UserProfile.maxContacts)
+          TextButton.icon(
+            onPressed: () {
+              setState(() => list.add(EmergencyContact()));
+              widget.onChanged();
+            },
+            icon: const Icon(Icons.add, size: 18),
+            label: Text('연락처 추가 (${list.length}/${UserProfile.maxContacts})'),
+          ),
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
       ],
     );
   }
 }
+<<<<<<< HEAD
+=======
+
+class _ContactRow extends StatefulWidget {
+  final int index;
+  final EmergencyContact contact;
+  final VoidCallback onChanged;
+  final VoidCallback onRemove;
+  const _ContactRow({
+    super.key,
+    required this.index,
+    required this.contact,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  @override
+  State<_ContactRow> createState() => _ContactRowState();
+}
+
+class _ContactRowState extends State<_ContactRow> {
+  late final _name = TextEditingController(text: widget.contact.name);
+  late final _phone = TextEditingController(text: widget.contact.phone);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Text('연락처 ${widget.index + 1}',
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            const Spacer(),
+            IconButton(
+              tooltip: '삭제',
+              onPressed: widget.onRemove,
+              icon: const Icon(Icons.close, size: 20),
+            ),
+          ]),
+          TextField(
+            controller: _name,
+            decoration:
+                const InputDecoration(labelText: '이름·관계 (권장: 영문 입력, 예: Mom)'),
+            onChanged: (v) {
+              widget.contact.name = v.trim();
+              widget.onChanged();
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+                labelText: '전화번호 (국가번호 포함, 예: +82-10-1234-5678)'),
+            onChanged: (v) {
+              widget.contact.phone = v.trim();
+              widget.onChanged();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc

@@ -83,8 +83,8 @@ flutter test                      # (선택) 단위 테스트
 
 ## 2026/12/11 업데이트
 - 유솔
-    - 아이콘 이미지 갱신 + lottie 활용 pub get 
-    - 온보딩 단계 세분화 
+    1. 아이콘 이미지 갱신 + lottie 활용 pub get 
+    2. 온보딩 단계 세분화 
         - 1단계 : 스플래시 네이티브 -> 확장 추가, 어플 로고 강조 
         - 2단계 : 온보딩 메인
             - 2-1 : 어플 이름+로고 강조, 어플 개요 작성
@@ -100,12 +100,22 @@ flutter test                      # (선택) 단위 테스트
         - 3단계 : 로그인 화면 제공 
             - 계정이 있을 시 : 로그인하여 접속
             - 계정이 없을 시 : 회원가입 페이지로 이동 
+    3. 온보딩 세부 내용 수정 
+        - 건강 정보 입력 페이지
+            - 버튼 클릭 -> 드롭다운 제시로 가시성 개선 
+            - 모든 항목에 "기타(직접입력)" 항목을 추가하여 사용자 케이스 다양화 
+            - 비상 연락처 개수 늘림 
+            - 이름, 국적 등은 "필수 사항" 으로 지정하여 미입력시 못 넘어가도록 함 
+        - 여행 정보 입력 페이지
+            - 여행 나라 개수는 프로젝트의 규모를 감안하여 우리나라 근처의 6개국으로 한정 (일본, 중국, 베트남, 태국, 필리핀, 미국)
+            - 기타(직접입력) 추가 
     - 수정 및 추가한 파일 : 
         - onbording_screen.dart, profile_tab.dart, app_state(수정)
         - intro_carousel.dart (추가)
         - setup_choice_step.dart (추가)
         - asset을 pubspec.yaml에 추가, /images /animaitons 폴더 추가-> 이미지와 JSON 활용 
         - health_consent.dart (추가) -> 개인정보동의문구를 표시를 위해 추가 
+<<<<<<< HEAD
 
 ## 2026/12/13 업데이트
 - 가현
@@ -157,3 +167,6 @@ health_profile_form.dart, user_profile.dart, medical_phrases.dart (수정)
 prep_progress_bar.dart (추가) → 차오르는 준비율 진행 바
 advisory_card.dart (추가) → 기후 주의사항 카드 + 출처·갱신일 표시
 travel_advisories.dart (추가) → 국가·계절별 주의사항 데이터
+=======
+        - multi_select_field.dart (추가) -> 기타 항목 설정을 위하여 추가 
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
