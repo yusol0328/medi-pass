@@ -101,7 +101,8 @@ flutter test                      # (선택) 단위 테스트
             - 계정이 있을 시 : 로그인하여 접속
             - 계정이 없을 시 : 회원가입 페이지로 이동 
     - 수정 및 추가한 파일 : 
-        - onbording_screen.dart (수정)
+        - onbording_screen.dart, profile_tab.dart, app_state(수정)
         - intro_carousel.dart (추가)
         - setup_choice_step.dart (추가)
         - asset을 pubspec.yaml에 추가, /images /animaitons 폴더 추가-> 이미지와 JSON 활용 
+        - health_consent.dart (추가) -> 개인정보동의문구를 표시를 위해 추가 

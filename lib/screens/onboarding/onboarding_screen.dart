@@ -15,6 +15,7 @@ import 'intro_carousel.dart';
 import 'setup_choice_step.dart';
 import '../../widgets/trip_form.dart';
 import 'package:lottie/lottie.dart';
+import '../../widgets/health_consent.dart'; //개인정보 동의 임포트 추가
 
 class OnboardingScreen extends StatefulWidget {
   final AppState state;
@@ -75,37 +76,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _body() {
-    switch (_step) {
-      case 0:
-        return IntroCarousel(onDone: () => setState(() => _step = 1));
-      case 1:
-        return _healthForm
-            ? _healthStep()
-            : SetupChoiceStep(
-                icon: Icons.health_and_safety_outlined,
-                lottie: 'assets/animations/Medical Shield.json',
-                title: '건강 프로필을 등록할까요?',
-                desc: '응급 상황에서 현지 의료진에게 전달될 정보예요.\n'
-                    '입력한 정보는 이 기기에만 저장돼요.',
-                onNow: () => setState(() => _healthForm = true),
-                onLater: () => setState(() => _step = 2), // 빈 프로필 유지
-              );
-      default:
-        return _tripForm
-            ? _tripStep()
-            : SetupChoiceStep(
-                icon: Icons.flight_takeoff,
-                lottie: 'assets/animations/Travel.json',
-                title: '어디로 떠나시나요?',
-                desc: '출국일 기준으로 준비물 알림을 드려요.',
-                onNow: () => setState(() => _tripForm = true),
-                onLater: () {
-                  _trip = null;
-                  _finish();
-                },
-              );
-    }
+  switch (_step) {
+    case 0:
+      return IntroCarousel(onDone: () => setState(() => _step = 1));
+    case 1:
+      if (_healthForm) return _healthStep();
+      return SetupChoiceStep(
+        icon: Icons.health_and_safety_outlined,
+        lottie: 'assets/animations/Medical Healthcare.json',
+        title: '건강 프로필을 등록할까요?',
+        desc: '응급 상황에서 현지 의료진에게 전달될 정보예요.\n'
+            '입력한 정보는 이 기기에만 저장돼요.',
+        onNow: () async {
+          final agreed = await ensureHealthConsent(context, widget.state);
+          if (!mounted) return;
+          if (agreed) {
+            setState(() => _healthForm = true);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text(
+                    '동의하지 않으면 건강 프로필을 등록할 수 없어요. 나중에 작성하기로 넘어갈 수 있어요.')));
+          }
+        },
+        onLater: () => setState(() => _step = 2),
+      );
+    default:
+      return _tripForm
+          ? _tripStep()
+          : SetupChoiceStep(
+              icon: Icons.flight_takeoff,
+              lottie: 'assets/animations/Travel.json',
+              title: '어디로 떠나시나요?',
+              desc: '출국일 기준으로 준비물 알림을 드려요.',
+              onNow: () => setState(() => _tripForm = true),
+              onLater: () {
+                _trip = null;
+                _finish();
+              },
+            );
   }
+}
 
   Widget _bottomBar() {
     return Padding(

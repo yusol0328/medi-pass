@@ -10,6 +10,7 @@ import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/health_profile_form.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/health_consent.dart';
 
 class ProfileTab extends StatelessWidget {
   final AppState state;
@@ -39,13 +40,17 @@ class ProfileTab extends StatelessWidget {
               style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
           const Spacer(),
           FilledButton.tonalIcon(
-            onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => _EditProfileScreen(state: state))),
+            onPressed: () async {
+              if (!await ensureHealthConsent(context, state)) return;
+              if (!context.mounted) return;
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => _EditProfileScreen(state: state)));
+            },
             icon: const Icon(Icons.edit, size: 18),
             label: const Text('수정'),
-          ),
+          ), // [개인정보동의 ] - 온보딩에서 "나중에 작성하기"를 고른 사용자가 처음 수정을 누를 때 동의 화면이 뜨고, 동의한 뒤에는 다시 묻지 않음.
         ]),
         const SizedBox(height: 12),
         SectionCard(
@@ -197,13 +202,12 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
 
 Future<void> _confirmLogout(BuildContext context, AppState state) async {
   // 0: 취소, 1: 그냥 로그아웃, 2: 기기 데이터 삭제 후 로그아웃
-  // 정보를 "로컬"에 저장하므로 사용자의 희망에 따라 2번의 경우도 추가해 놓은 것. 
+  // 정보를 "로컬"에 저장하므로 사용자의 희망에 따라 2번의 경우도 추가해 놓은 것.
   final choice = await showDialog<int>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('로그아웃'),
-      content: const Text(
-          '로그아웃합니다.\n이 기기에 저장된 건강 정보와 여행 일정은 어떻게 할까요?'),
+      content: const Text('로그아웃합니다.\n이 기기에 저장된 건강 정보와 여행 일정은 어떻게 할까요?'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, 0),

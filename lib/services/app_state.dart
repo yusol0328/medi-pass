@@ -11,10 +11,22 @@ import '../data/countries.dart';
 import '../models/trip.dart';
 import '../models/user_profile.dart';
 
+/// [개인정보동의 안내] 동의문 내용을 바꾸면 이 값을 올려서 다시 동의를 받는다
+const kHealthConsentVersion = '1';
+
 class AppState extends ChangeNotifier {
   static const _kProfile = 'profile';
   static const _kTrip = 'trip';
 
+  // [개인정보동의 안내]
+  static const _kConsentAt = 'health_consent_at';
+  static const _kConsentVer = 'health_consent_ver';
+
+  String? healthConsentAt;
+  String? healthConsentVersion;
+  bool get hasHealthConsent => healthConsentVersion == kHealthConsentVersion;
+
+  // 이어서 다른 파일
   UserProfile? profile;
   Trip? trip;
   bool loaded = false;
@@ -31,9 +43,22 @@ class AppState extends ChangeNotifier {
     final t = prefs.getString(_kTrip);
     if (p != null) profile = UserProfile.fromJson(jsonDecode(p));
     if (t != null) trip = Trip.fromJson(jsonDecode(t));
+
+    healthConsentAt = prefs.getString(_kConsentAt);
+    healthConsentVersion = prefs.getString(_kConsentVer); //[개인정보동의 안내 추가]
+
     loaded = true;
     notifyListeners();
   }
+
+  Future<void> saveHealthConsent() async {
+    healthConsentAt = DateTime.now().toIso8601String();
+    healthConsentVersion = kHealthConsentVersion;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kConsentAt, healthConsentAt!);
+    await prefs.setString(_kConsentVer, healthConsentVersion!);
+    notifyListeners();
+  } //[개인정보 동의] - 저장 메서드 추가
 
   Future<void> saveProfile(UserProfile p) async {
     profile = p;
@@ -60,6 +85,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetAll() async {
+    healthConsentAt = null; // 추가 [ 개인정보 동의]
+    healthConsentVersion = null; // 추가 [개인정보동의]
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     profile = null;
