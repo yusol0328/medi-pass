@@ -8,7 +8,6 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 // import 'screens/home_shell.dart';
-import 'screens/onboarding/onboarding_screen.dart';
 import 'services/app_state.dart';
 import 'theme.dart';
 import 'screens/auth/auth_gate.dart';
@@ -37,12 +36,10 @@ class MediPassApp extends StatelessWidget {
         listenable: state,
         builder: (context, _) {
           if (!state.loaded) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+                body: Center(child: CircularProgressIndicator()));
           }
-          // 앱 시작 전 정보 수집 단계 → 온보딩, 완료 후 → 메인
-          return state.onboarded
-               ? AuthGate(state: state) 
-              : OnboardingScreen(state: state);
+          return AuthGate(state: state);
         },
       ),
     );

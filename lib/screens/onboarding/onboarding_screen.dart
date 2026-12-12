@@ -11,7 +11,6 @@ import '../../models/user_profile.dart';
 import '../../services/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/health_profile_form.dart';
-import 'intro_carousel.dart';
 import 'setup_choice_step.dart';
 import '../../widgets/trip_form.dart';
 import 'package:lottie/lottie.dart';
@@ -26,7 +25,7 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  int _step = 0;
+  int _step = 1;
   bool _healthForm = false; // 건강 프로필 입력 화면을 펼쳤는지
   bool _tripForm = false; // 여행 정보 입력 화면을 펼쳤는지
   bool _showErrors = false; // 필수 항목 안내 표시 여부
@@ -78,8 +77,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _body() {
     switch (_step) {
-      case 0:
-        return IntroCarousel(onDone: () => setState(() => _step = 1));
       case 1:
         if (_healthForm) return _healthStep();
         return SetupChoiceStep(
