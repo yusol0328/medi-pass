@@ -15,8 +15,6 @@ import '../../models/trip.dart';
 import '../../services/app_state.dart';
 import '../../services/dday_service.dart';
 import '../../theme.dart';
-import '../../widgets/advisory_card.dart';
-import '../../widgets/prep_progress_bar.dart';
 import '../../widgets/trip_form.dart';
 
 class ScheduleTab extends StatelessWidget {
@@ -139,7 +137,6 @@ class ScheduleTab extends StatelessWidget {
     for (final i in items) {
       groups.putIfAbsent(i.category, () => []).add(i);
     }
-    final doneCount = items.where((i) => trip.checked[i.id] == true).length;
     String fmt(DateTime d) => '${d.month}/${d.day}';
 
     return ListView(

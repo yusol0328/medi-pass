@@ -81,7 +81,7 @@ flutter test                      # (선택) 단위 테스트
             - login_screen.dart -> 로그인 페이지 
             - auth_service.dart, auth_gate.dart -> 파이어베이스 계정 연동 관련 파일  
 
-## 2026/12/11 업데이트
+## 2026/12/11+12 업데이트
 - 유솔
     1. 아이콘 이미지 갱신 + lottie 활용 pub get 
     2. 온보딩 단계 세분화 
@@ -117,7 +117,7 @@ flutter test                      # (선택) 단위 테스트
         - setup_choice_step.dart (추가)
         - asset을 pubspec.yaml에 추가, /images /animaitons 폴더 추가-> 이미지와 JSON 활용 
         - health_consent.dart (추가) -> 개인정보동의문구를 표시를 위해 추가 
-<<<<<<< HEAD
+        - multi_select_field.dart (추가) -> 기타 항목 설정을 위하여 추가 
 
 ## 2026/12/13 업데이트
 - 가현
@@ -169,6 +169,3 @@ health_profile_form.dart, user_profile.dart, medical_phrases.dart (수정)
 prep_progress_bar.dart (추가) → 차오르는 준비율 진행 바
 advisory_card.dart (추가) → 기후 주의사항 카드 + 출처·갱신일 표시
 travel_advisories.dart (추가) → 국가·계절별 주의사항 데이터
-=======
-        - multi_select_field.dart (추가) -> 기타 항목 설정을 위하여 추가 
->>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc

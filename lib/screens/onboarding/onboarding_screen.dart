@@ -13,7 +13,6 @@ import '../../theme.dart';
 import '../../widgets/health_profile_form.dart';
 import 'setup_choice_step.dart';
 import '../../widgets/trip_form.dart';
-import 'package:lottie/lottie.dart';
 import '../../widgets/health_consent.dart'; //개인정보 동의 임포트 추가
 
 class OnboardingScreen extends StatefulWidget {

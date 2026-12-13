@@ -173,10 +173,6 @@ class ProfileTab extends StatelessWidget {
       );
 }
 
-extension on String {
-  String ifEmpty(String other) => isEmpty ? other : this;
-}
-
 class _EditProfileScreen extends StatefulWidget {
   final AppState state;
   const _EditProfileScreen({required this.state});

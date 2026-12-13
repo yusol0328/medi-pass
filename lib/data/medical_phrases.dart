@@ -287,7 +287,7 @@ class MedicalPhrases {
   // 순서 = 화면 순서. 위험 증상(redFlagSymptoms) 4개를 맨 앞에 둔다.
   // ⚠️ 새로 추가한 8개 문장은 발표 전 원어민·번역 검수 필요
   static const Map<String, Tr> symptoms = {
-<<<<<<< HEAD
+
     'chest': {'ko': '가슴이 아파요', 'en': 'I have chest pain.', 'ja': '胸が痛いです。', 'zh': '我胸口疼。', 'vi': 'Tôi bị đau ngực.', 'th': 'ฉันเจ็บหน้าอก'},
     'breath': {'ko': '숨쉬기 힘들어요', 'en': 'I have difficulty breathing.', 'ja': '息が苦しいです。', 'zh': '我呼吸困难。', 'vi': 'Tôi khó thở.', 'th': 'ฉันหายใจลำบาก'},
     'bleeding': {'ko': '피가 많이 나요', 'en': 'I am bleeding heavily.', 'ja': '出血がひどいです。', 'zh': '我出血很严重。', 'vi': 'Tôi bị chảy máu nhiều.', 'th': 'ฉันเลือดออกมาก'},
@@ -306,88 +306,11 @@ class MedicalPhrases {
     'toothache': {'ko': '이가 아파요', 'en': 'I have a toothache.', 'ja': '歯が痛いです。', 'zh': '我牙疼。', 'vi': 'Tôi bị đau răng.', 'th': 'ฉันปวดฟัน'},
   };
 
-  static const Map<String, String> symptomIcons = {
+    static const Map<String, String> symptomIcons = {
     'chest': '💔', 'breath': '😮‍💨', 'bleeding': '🩸', 'faint': '🚨',
     'fever': '🌡️', 'headache': '🤕', 'dizzy': '😵‍💫', 'stomach': '🤢',
     'diarrhea': '🚽', 'vomit': '🤮', 'allergic': '⚠️', 'rash': '🔴',
     'burn': '🔥', 'injury': '🩹', 'leg': '🦵', 'toothache': '🦷',
-=======
-    'stomach': {
-      'ko': '배가 아파요',
-      'en': 'I have a stomach ache.',
-      'ja': 'お腹が痛いです。',
-      'zh': '我肚子疼。',
-      'vi': 'Tôi bị đau bụng.',
-      'th': 'ฉันปวดท้อง'
-    },
-    'diarrhea': {
-      'ko': '설사를 해요',
-      'en': 'I have diarrhea.',
-      'ja': '下痢をしています。',
-      'zh': '我拉肚子。',
-      'vi': 'Tôi bị tiêu chảy.',
-      'th': 'ฉันท้องเสีย'
-    },
-    'vomit': {
-      'ko': '구토를 해요',
-      'en': 'I am vomiting.',
-      'ja': '吐いています。',
-      'zh': '我呕吐。',
-      'vi': 'Tôi bị nôn.',
-      'th': 'ฉันอาเจียน'
-    },
-    'fever': {
-      'ko': '열이 높아요',
-      'en': 'I have a high fever.',
-      'ja': '高熱があります。',
-      'zh': '我发高烧。',
-      'vi': 'Tôi bị sốt cao.',
-      'th': 'ฉันมีไข้สูง'
-    },
-    'headache': {
-      'ko': '머리가 아파요',
-      'en': 'I have a headache.',
-      'ja': '頭が痛いです。',
-      'zh': '我头疼。',
-      'vi': 'Tôi bị đau đầu.',
-      'th': 'ฉันปวดหัว'
-    },
-    'chest': {
-      'ko': '가슴이 아파요',
-      'en': 'I have chest pain.',
-      'ja': '胸が痛いです。',
-      'zh': '我胸口疼。',
-      'vi': 'Tôi bị đau ngực.',
-      'th': 'ฉันเจ็บหน้าอก'
-    },
-    'breath': {
-      'ko': '숨쉬기 힘들어요',
-      'en': 'I have difficulty breathing.',
-      'ja': '息が苦しいです。',
-      'zh': '我呼吸困难。',
-      'vi': 'Tôi khó thở.',
-      'th': 'ฉันหายใจลำบาก'
-    },
-    'injury': {
-      'ko': '다쳤어요',
-      'en': 'I am injured.',
-      'ja': 'けがをしました。',
-      'zh': '我受伤了。',
-      'vi': 'Tôi bị thương.',
-      'th': 'ฉันได้รับบาดเจ็บ'
-    },
-  };
-
-  static const Map<String, String> symptomIcons = {
-    'stomach': '🤢',
-    'diarrhea': '🚽',
-    'vomit': '🤮',
-    'fever': '🌡️',
-    'headache': '🤕',
-    'chest': '💔',
-    'breath': '😮‍💨',
-    'injury': '🩹',
->>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
   };
 
   /// 위험 증상: 누르면 문장과 함께 "구급차 바로 부르기"를 크게 보여 준다.
