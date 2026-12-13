@@ -1,4 +1,4 @@
-//[개인정보 동의] - 안내사항 정보 탭
+// [담당: 유유솔] [개인정보 동의] - 안내사항 정보 탭
 
 import 'package:flutter/material.dart';
 

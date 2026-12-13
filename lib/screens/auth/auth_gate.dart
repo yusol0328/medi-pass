@@ -1,3 +1,7 @@
+  // [담당: 유유솔] 로그인 시스템 
+  // 현재 탭 : 로그인 상태를 지켜보다가 홈/로그인 화면으로 자동 전환
+  
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 

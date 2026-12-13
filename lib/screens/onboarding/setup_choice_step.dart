@@ -1,3 +1,7 @@
+// [담당: 유유솔] 온보딩 - "앱 시작 전 정보 수집 단계"
+//
+// 지금하는지 나중에하는지 선택 
+
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 

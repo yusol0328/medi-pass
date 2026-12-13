@@ -1,3 +1,5 @@
+  // [담당: 유유솔] 기타 직접 입력 로직 분류 탭
+
 import 'package:flutter/material.dart';
 
 import '../data/medical_phrases.dart';

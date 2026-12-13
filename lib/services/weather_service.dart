@@ -1,3 +1,6 @@
+  // [담당: 유유솔] 날씨 연동
+  // 현재 탭 : OpenWeatherMap을 이용한 api 키 활용 
+
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 

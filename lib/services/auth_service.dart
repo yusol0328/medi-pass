@@ -1,3 +1,7 @@
+  // [담당: 유유솔] 로그인 시스템 
+  // 현재 탭 : firebase 로그인 및 회원가입 서비스 관리
+  
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart'; // debugPrint
