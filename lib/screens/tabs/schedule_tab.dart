@@ -175,46 +175,74 @@ class ScheduleTab extends StatelessWidget {
                     fontWeight: FontWeight.w900)),
           ]),
         ),
-
-        if (trip.isFinished) _FeedbackCard(state: state, onNewTrip: () => _editTrip(context)),
-
+        if (trip.isFinished)
+          _FeedbackCard(state: state, onNewTrip: () => _editTrip(context)),
         SectionTitle('✅ 준비 체크리스트',
-            trailing: Text('${(DDayService.progress(trip, p, c) * 100).round()}%',
-                style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary))),
+            trailing: Text(
+                '${(DDayService.progress(trip, p, c) * 100).round()}%',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800, color: AppColors.primary))),
+        Row(
+          children: [
+            TextButton.icon(
+              onPressed: () => _showEditDialog(context, null),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('항목 추가'),
+            ),
+            if (trip.hidden.isNotEmpty)
+              TextButton.icon(
+                onPressed: () => state.restoreHidden(),
+                icon: const Icon(Icons.restore, size: 18),
+                label: Text('삭제한 항목 복구 (${trip.hidden.length})'),
+              ),
+          ],
+        ),
         ...groups.entries.map((g) => SectionCard(
               padding: const EdgeInsets.symmetric(vertical: 8),
               // 체크 항목의 눌림 효과가 카드 배경 위에 보이도록 투명 Material 로 감싼다
               child: Material(
                 type: MaterialType.transparency,
                 child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: Text(g.key,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black54)),
-                  ),
-                  ...g.value.map((i) {
-                    final done = trip.checked[i.id] == true;
-                    final overdue = !done &&
-                        trip.daysLeft >= 0 &&
-                        trip.daysLeft <= i.dueDay;
-                    return CheckboxListTile(
-                      value: done,
-                      onChanged: (v) => state.toggleCheck(i.id, v ?? false),
-                      title: Text(i.title,
-                          style: TextStyle(
-                              decoration: done ? TextDecoration.lineThrough : null,
-                              color: done ? Colors.black38 : null)),
-                      subtitle: Text('D-${i.dueDay}까지',
-                          style: TextStyle(
-                              color: overdue ? AppColors.sos : Colors.black45,
-                              fontWeight: overdue ? FontWeight.w700 : null)),
-                    );
-                  }),
-                ],
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: Text(g.key,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black54)),
+                    ),
+                    ...g.value.map((i) {
+                      final done = trip.checked[i.id] == true;
+                      final overdue = !done &&
+                          trip.daysLeft >= 0 &&
+                          trip.daysLeft <= i.dueDay;
+                      return CheckboxListTile(
+                        value: done,
+                        onChanged: (v) => state.toggleCheck(i.id, v ?? false),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        secondary: PopupMenuButton<String>(
+                          onSelected: (v) {
+                            if (v == 'edit') _showEditDialog(context, i);
+                            if (v == 'delete') _confirmDelete(context, i);
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('수정')),
+                            PopupMenuItem(value: 'delete', child: Text('삭제')),
+                          ],
+                        ),
+                        title: Text(i.title,
+                            style: TextStyle(
+                                decoration:
+                                    done ? TextDecoration.lineThrough : null,
+                                color: done ? Colors.black38 : null)),
+                        subtitle: Text('출국 ${i.dueDay}일 전까지',
+                            style: TextStyle(
+                                color: overdue ? AppColors.sos : Colors.black45,
+                                fontWeight: overdue ? FontWeight.w700 : null)),
+                      );
+                    }),
+                  ],
                 ),
               ),
             )),
