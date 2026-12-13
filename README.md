@@ -167,6 +167,3 @@ health_profile_form.dart, user_profile.dart, medical_phrases.dart (수정)
 prep_progress_bar.dart (추가) → 차오르는 준비율 진행 바
 advisory_card.dart (추가) → 기후 주의사항 카드 + 출처·갱신일 표시
 travel_advisories.dart (추가) → 국가·계절별 주의사항 데이터
-=======
-        - multi_select_field.dart (추가) -> 기타 항목 설정을 위하여 추가 
->>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
