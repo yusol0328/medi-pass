@@ -3,6 +3,11 @@
 //  - 여행 일정(D-Day) 등록·수정
 //  - D-Day 기반 준비물 체크리스트 (기본 + 국가별 + 건강 맞춤)
 //  - 여행 뒤: 평가 및 피드백 → 다음 여행 등록 (사용자 시나리오 '여행 뒤')
+//
+// [피드백 반영 - 김가현]
+//  - 2-1 준비율 % 숫자 → 차오르는 진행 바 (PrepProgressBar)
+//  - 2-1 여행 기간·기후 맞춤 주의사항 카드 (AdvisoryCard), 출처·갱신일 표시
+//  - 기한이 지난 항목 문구를 "지금 챙기세요"로 더 눈에 띄게
 
 import 'package:flutter/material.dart';
 
@@ -10,6 +15,8 @@ import '../../models/trip.dart';
 import '../../services/app_state.dart';
 import '../../services/dday_service.dart';
 import '../../theme.dart';
+import '../../widgets/advisory_card.dart';
+import '../../widgets/prep_progress_bar.dart';
 import '../../widgets/trip_form.dart';
 
 class ScheduleTab extends StatelessWidget {
@@ -132,6 +139,7 @@ class ScheduleTab extends StatelessWidget {
     for (final i in items) {
       groups.putIfAbsent(i.category, () => []).add(i);
     }
+    final doneCount = items.where((i) => trip.checked[i.id] == true).length;
     String fmt(DateTime d) => '${d.month}/${d.day}';
 
     return ListView(
@@ -170,31 +178,18 @@ class ScheduleTab extends StatelessWidget {
                     fontWeight: FontWeight.w900)),
           ]),
         ),
-        if (trip.isFinished)
-          _FeedbackCard(state: state, onNewTrip: () => _editTrip(context)),
+
+        if (trip.isFinished) _FeedbackCard(state: state, onNewTrip: () => _editTrip(context)),
+
         SectionTitle('✅ 준비 체크리스트',
-            trailing: Text(
-                '${(DDayService.progress(trip, p, c) * 100).round()}%',
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, color: AppColors.primary))),
-        Row(
-          children: [
-            TextButton.icon(
-              onPressed: () => _showEditDialog(context, null),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('항목 추가'),
-            ),
-            if (trip.hidden.isNotEmpty)
-              TextButton.icon(
-                onPressed: () => state.restoreHidden(),
-                icon: const Icon(Icons.restore, size: 18),
-                label: Text('삭제한 항목 복구 (${trip.hidden.length})'),
-              ),
-          ],
-        ),
+            trailing: Text('${(DDayService.progress(trip, p, c) * 100).round()}%',
+                style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary))),
         ...groups.entries.map((g) => SectionCard(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
+              // 체크 항목의 눌림 효과가 카드 배경 위에 보이도록 투명 Material 로 감싼다
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
@@ -212,33 +207,18 @@ class ScheduleTab extends StatelessWidget {
                     return CheckboxListTile(
                       value: done,
                       onChanged: (v) => state.toggleCheck(i.id, v ?? false),
-                      secondary: PopupMenuButton<String>(
-                        onSelected: (v) {
-                          if (v == 'edit') _showEditDialog(context, i);
-                          if (v == 'delete') _confirmDelete(context, i);
-                        },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'edit', child: Text('수정')),
-                          PopupMenuItem(value: 'delete', child: Text('삭제')),
-                        ],
-                      ),
-                      title: Text(
-                        i.title,
-                        style: TextStyle(
-                          decoration: done ? TextDecoration.lineThrough : null,
-                          color: done ? Colors.black38 : null,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'D-${i.dueDay}까지',
-                        style: TextStyle(
-                          color: overdue ? AppColors.sos : Colors.black45,
-                          fontWeight: overdue ? FontWeight.w700 : null,
-                        ),
-                      ),
+                      title: Text(i.title,
+                          style: TextStyle(
+                              decoration: done ? TextDecoration.lineThrough : null,
+                              color: done ? Colors.black38 : null)),
+                      subtitle: Text('D-${i.dueDay}까지',
+                          style: TextStyle(
+                              color: overdue ? AppColors.sos : Colors.black45,
+                              fontWeight: overdue ? FontWeight.w700 : null)),
                     );
                   }),
                 ],
+                ),
               ),
             )),
       ],

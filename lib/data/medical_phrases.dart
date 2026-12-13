@@ -283,7 +283,35 @@ class MedicalPhrases {
 
 
   // ── 응급 탭: 증상 문장 (03 심화 - 증상을 현지 언어 음성으로) ─────
+  // [피드백 반영 - 김가현] 8개 → 16개 (신체 부위·증상 추가)
+  // 순서 = 화면 순서. 위험 증상(redFlagSymptoms) 4개를 맨 앞에 둔다.
+  // ⚠️ 새로 추가한 8개 문장은 발표 전 원어민·번역 검수 필요
   static const Map<String, Tr> symptoms = {
+<<<<<<< HEAD
+    'chest': {'ko': '가슴이 아파요', 'en': 'I have chest pain.', 'ja': '胸が痛いです。', 'zh': '我胸口疼。', 'vi': 'Tôi bị đau ngực.', 'th': 'ฉันเจ็บหน้าอก'},
+    'breath': {'ko': '숨쉬기 힘들어요', 'en': 'I have difficulty breathing.', 'ja': '息が苦しいです。', 'zh': '我呼吸困难。', 'vi': 'Tôi khó thở.', 'th': 'ฉันหายใจลำบาก'},
+    'bleeding': {'ko': '피가 많이 나요', 'en': 'I am bleeding heavily.', 'ja': '出血がひどいです。', 'zh': '我出血很严重。', 'vi': 'Tôi bị chảy máu nhiều.', 'th': 'ฉันเลือดออกมาก'},
+    'faint': {'ko': '일행이 쓰러졌어요', 'en': 'My companion has collapsed and is unconscious.', 'ja': '同行者が倒れて意識がありません。', 'zh': '我的同伴晕倒了，失去了意识。', 'vi': 'Người đi cùng tôi bị ngất và bất tỉnh.', 'th': 'เพื่อนร่วมทางของฉันล้มลงและหมดสติ'},
+    'fever': {'ko': '열이 높아요', 'en': 'I have a high fever.', 'ja': '高熱があります。', 'zh': '我发高烧。', 'vi': 'Tôi bị sốt cao.', 'th': 'ฉันมีไข้สูง'},
+    'headache': {'ko': '머리가 아파요', 'en': 'I have a headache.', 'ja': '頭が痛いです。', 'zh': '我头疼。', 'vi': 'Tôi bị đau đầu.', 'th': 'ฉันปวดหัว'},
+    'dizzy': {'ko': '어지러워요', 'en': 'I feel dizzy.', 'ja': 'めまいがします。', 'zh': '我头晕。', 'vi': 'Tôi bị chóng mặt.', 'th': 'ฉันเวียนหัว'},
+    'stomach': {'ko': '배가 아파요', 'en': 'I have a stomach ache.', 'ja': 'お腹が痛いです。', 'zh': '我肚子疼。', 'vi': 'Tôi bị đau bụng.', 'th': 'ฉันปวดท้อง'},
+    'diarrhea': {'ko': '설사를 해요', 'en': 'I have diarrhea.', 'ja': '下痢をしています。', 'zh': '我拉肚子。', 'vi': 'Tôi bị tiêu chảy.', 'th': 'ฉันท้องเสีย'},
+    'vomit': {'ko': '구토를 해요', 'en': 'I am vomiting.', 'ja': '吐いています。', 'zh': '我呕吐。', 'vi': 'Tôi bị nôn.', 'th': 'ฉันอาเจียน'},
+    'allergic': {'ko': '알레르기 반응이 있어요', 'en': 'I am having an allergic reaction.', 'ja': 'アレルギー反応が出ています。', 'zh': '我出现了过敏反应。', 'vi': 'Tôi bị phản ứng dị ứng.', 'th': 'ฉันมีอาการแพ้'},
+    'rash': {'ko': '피부에 두드러기가 났어요', 'en': 'I have a skin rash.', 'ja': '皮膚に発疹が出ました。', 'zh': '我皮肤起了疹子。', 'vi': 'Tôi bị phát ban trên da.', 'th': 'ฉันมีผื่นขึ้นที่ผิวหนัง'},
+    'burn': {'ko': '화상을 입었어요', 'en': 'I have a burn.', 'ja': 'やけどをしました。', 'zh': '我烧伤了。', 'vi': 'Tôi bị bỏng.', 'th': 'ฉันมีแผลไฟไหม้'},
+    'injury': {'ko': '다쳤어요', 'en': 'I am injured.', 'ja': 'けがをしました。', 'zh': '我受伤了。', 'vi': 'Tôi bị thương.', 'th': 'ฉันได้รับบาดเจ็บ'},
+    'leg': {'ko': '다리가 아파요', 'en': 'My leg hurts.', 'ja': '足が痛いです。', 'zh': '我腿疼。', 'vi': 'Tôi bị đau chân.', 'th': 'ฉันปวดขา'},
+    'toothache': {'ko': '이가 아파요', 'en': 'I have a toothache.', 'ja': '歯が痛いです。', 'zh': '我牙疼。', 'vi': 'Tôi bị đau răng.', 'th': 'ฉันปวดฟัน'},
+  };
+
+  static const Map<String, String> symptomIcons = {
+    'chest': '💔', 'breath': '😮‍💨', 'bleeding': '🩸', 'faint': '🚨',
+    'fever': '🌡️', 'headache': '🤕', 'dizzy': '😵‍💫', 'stomach': '🤢',
+    'diarrhea': '🚽', 'vomit': '🤮', 'allergic': '⚠️', 'rash': '🔴',
+    'burn': '🔥', 'injury': '🩹', 'leg': '🦵', 'toothache': '🦷',
+=======
     'stomach': {
       'ko': '배가 아파요',
       'en': 'I have a stomach ache.',
@@ -359,7 +387,12 @@ class MedicalPhrases {
     'chest': '💔',
     'breath': '😮‍💨',
     'injury': '🩹',
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
   };
+
+  /// 위험 증상: 누르면 문장과 함께 "구급차 바로 부르기"를 크게 보여 준다.
+  /// 앱이 진단하는 것이 아니라, 정해진 목록에 따라 똑같이 안내할 뿐이다.
+  static const Set<String> redFlagSymptoms = {'chest', 'breath', 'bleeding', 'faint'};
 
   /// 선택된 id 목록을 해당 언어 문자열 목록으로 변환
   static List<String> translateAll(

@@ -4,9 +4,16 @@
 // 버튼 한 번으로 현지 언어 음성(TTS)으로 읽어 준다.
 // 모든 문장은 기기에 미리 저장돼 있어 인터넷이 없어도 동작한다. (비행기 모드 테스트 대상)
 //
+<<<<<<< HEAD
+// [피드백 반영 - 김가현] 2-2 "보여줄 수 있고, 말하게 할 수 있고" 강조
+//  - 아래 버튼을 [크게 보여 주기] + [읽어 주기] 두 개로 나란히 배치
+//  - [크게 보여 주기]: 검은 배경·흰 큰 글씨 전체 화면 (상대에게 휴대폰을 건네는 용도)
+//  - 언어 선택: 여행 국가 언어를 맨 앞에 "📍 현지어"로 표시 + 주요 언어 기본 제공
+=======
 // 사용자가 "기타"로 직접 입력한 항목은 번역할 수 없으므로
 //  - 화면: 입력한 원문 그대로 표시하고 * 표시 + 안내 문구
 //  - 음성: 읽지 않고, 대신 "추가 정보는 화면을 봐 주세요"를 읽는다.
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
 
 import 'package:flutter/material.dart';
 
@@ -25,13 +32,39 @@ class MedicalCardScreen extends StatefulWidget {
 
 class _MedicalCardScreenState extends State<MedicalCardScreen> {
   late String _lang;
+  String? _localLang; // 여행 국가 언어 (없으면 null)
   bool _speaking = false;
 
   @override
   void initState() {
     super.initState();
     final countryLang = widget.state.country?.langCode;
-    _lang = MedicalPhrases.languages.contains(countryLang) ? countryLang! : 'en';
+    _localLang = MedicalPhrases.languages.contains(countryLang) ? countryLang : null;
+    _lang = _localLang ?? 'en';
+  }
+
+  /// 현지어를 맨 앞으로, 나머지 주요 언어는 원래 순서대로
+  List<String> get _orderedLanguages => [
+        if (_localLang != null) _localLang!,
+        ...MedicalPhrases.languages.where((l) => l != _localLang),
+      ];
+
+  /// 크게 보여 주기 (전체 화면)
+  void _showFullScreen() {
+    TtsService.instance.stop();
+    setState(() => _speaking = false);
+    final p = widget.state.profile!;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => _ShowModeScreen(
+          name: p.name,
+          lines: _sentences(),
+          locale: MedicalPhrases.ttsLocale[_lang]!,
+        ),
+      ),
+    );
   }
 
   @override
@@ -131,11 +164,14 @@ class _MedicalCardScreenState extends State<MedicalCardScreen> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: MedicalPhrases.languages.map((l) {
+              children: _orderedLanguages.map((l) {
+                final isLocal = l == _localLang;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(MedicalPhrases.langNameKo[l]!),
+                    label: Text(isLocal
+                        ? '📍 ${MedicalPhrases.langNameKo[l]!} (현지어)'
+                        : MedicalPhrases.langNameKo[l]!),
                     selected: _lang == l,
                     onSelected: (_) {
                       TtsService.instance.stop();
@@ -195,20 +231,39 @@ class _MedicalCardScreenState extends State<MedicalCardScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: SizedBox(
-                width: double.infinity,
                 height: 64,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _speaking ? Colors.black87 : AppColors.sos,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                child: Row(children: [
+                  // 보여 주기
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.sos,
+                        side: const BorderSide(color: AppColors.sos, width: 2),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onPressed: _showFullScreen,
+                      icon: const Icon(Icons.fullscreen, size: 28),
+                      label: const Text('크게 보여 주기',
+                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                    ),
                   ),
-                  onPressed: _speak,
-                  icon: Icon(_speaking ? Icons.stop : Icons.volume_up, size: 30),
-                  label: Text(
-                    _speaking ? '정지' : '${MedicalPhrases.langNameKo[_lang]}로 읽어 주기',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  const SizedBox(width: 10),
+                  // 말하게 하기
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _speaking ? Colors.black87 : AppColors.sos,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onPressed: _speak,
+                      icon: Icon(_speaking ? Icons.stop : Icons.volume_up, size: 28),
+                      label: Text(
+                        _speaking ? '정지' : '읽어 주기',
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      ),
+                    ),
                   ),
-                ),
+                ]),
               ),
             ),
           ),
@@ -254,4 +309,81 @@ class _MedicalCardScreenState extends State<MedicalCardScreen> {
       ),
     );
   }
+<<<<<<< HEAD
 }
+
+/// [피드백 반영 - 김가현] 크게 보여 주기 - 상대에게 휴대폰 화면을 그대로 보여 주는 용도
+/// 검은 배경 + 흰 큰 글씨 (밝은 곳·어두운 곳 모두 잘 보이게)
+class _ShowModeScreen extends StatelessWidget {
+  final String name;
+  final List<String> lines;
+  final String locale;
+  const _ShowModeScreen({required this.name, required this.lines, required this.locale});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(children: [
+          ListView(
+            padding: const EdgeInsets.fromLTRB(24, 64, 24, 100),
+            children: [
+              if (name.isNotEmpty)
+                Text(name,
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900)),
+              ...lines.map((l) => Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: Text(l,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            height: 1.35)),
+                  )),
+            ],
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              onPressed: () {
+                TtsService.instance.stop();
+                Navigator.pop(context);
+              },
+              icon: const Icon(Icons.close, color: Colors.white, size: 32),
+            ),
+          ),
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 16,
+            child: SizedBox(
+              height: 60,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.sos,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () async {
+                  final ok = await TtsService.instance.speakAll(lines, locale);
+                  if (!ok && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('이 기기에 이 언어 음성 데이터가 없어요. 화면을 보여 주세요.')));
+                  }
+                },
+                icon: const Icon(Icons.volume_up, size: 28),
+                label: const Text('읽어 주기',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+=======
+}
+>>>>>>> a6c8389dbd3004157394b899f51123aae093f8fc
